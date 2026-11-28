@@ -1,22 +1,3256 @@
 <!DOCTYPE html>
-<html lang="es">
+<html class="light" lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>404 - Fuera de servicio</title>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Saldo Kamill — Dashboard Ejecutivo</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          /* ── Logistics Executive Palette ── */
+          "primary":                "#2563EB",   /* Golden Yellow  */
+          "on-primary":             "#FFFFFF",
+          "primary-container":      "#1E3A6E",
+          "on-primary-container":   "#93C5FD",
+          "secondary":              "#00EBFF",   /* Cyan / Tertiary */
+          "on-secondary":           "#0D0D0D",
+          "secondary-container":    "#003840",
+          "on-secondary-container": "#00EBFF",
+          "tertiary":               "#666666",
+          "on-tertiary":            "#F5F5F5",
+          "tertiary-container":     "#2A2A2A",
+          "error":                  "#FF4C4C",
+          "on-error":               "#0D0D0D",
+          "error-container":        "#3B0000",
+          "on-error-container":     "#FF4C4C",
+          /* ── Surfaces (dark executive) ── */
+          "background":             "#F5F5F5",
+          "on-background":          "#1A1A1A",
+          "surface":                "#FFFFFF",
+          "on-surface":             "#1A1A1A",
+          "surface-variant":        "#F0F0F0",
+          "on-surface-variant":     "#555555",
+          "surface-container-lowest":"#FFFFFF",
+          "surface-container-low":  "#F8F8F8",
+          "surface-container":      "#F0F0F0",
+          "surface-container-high": "#E8E8E8",
+          "surface-container-highest":"#E0E0E0",
+          "surface-dim":            "#E0E0E0",
+          "surface-bright":         "#FFFFFF",
+          "inverse-surface":        "#F5F5F5",
+          "inverse-on-surface":     "#0D0D0D",
+          "inverse-primary":        "#3A2F00",
+          /* ── Outlines ── */
+          "outline":                "#CCCCCC",
+          "outline-variant":        "#E5E5E5",
+          /* ── Fixed / misc ── */
+          "surface-tint":           "#2563EB",
+          "primary-fixed":          "#1E3A6E",
+          "primary-fixed-dim":      "#2563EB",
+          "on-primary-fixed":       "#93C5FD",
+          "secondary-fixed":        "#003840",
+          "secondary-fixed-dim":    "#00EBFF"
+        },
+        "fontFamily": {
+          "table-header": ["Inter","sans-serif"],
+          "headline-lg":  ["Inter","sans-serif"],
+          "headline-md":  ["Inter","sans-serif"],
+          "body-lg":      ["Inter","sans-serif"],
+          "body-md":      ["Inter","sans-serif"],
+          "body-sm":      ["Inter","sans-serif"],
+          "label-data":   ["JetBrains Mono","monospace"]
+        },
+        "fontSize": {
+          "table-header": ["11px", {"lineHeight":"16px","letterSpacing":"0.08em","fontWeight":"700"}],
+          "headline-lg":  ["32px", {"lineHeight":"40px","letterSpacing":"-0.03em","fontWeight":"800"}],
+          "body-md":      ["14px", {"lineHeight":"20px","fontWeight":"400"}],
+          "body-lg":      ["16px", {"lineHeight":"24px","fontWeight":"400"}],
+          "body-sm":      ["12px", {"lineHeight":"16px","fontWeight":"400"}],
+          "label-data":   ["12px", {"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],
+          "headline-md":  ["22px", {"lineHeight":"30px","fontWeight":"700"}]
+        }
+      }
+    }
+  }
+</script>
 <style>
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-       background:#0f172a;color:#e2e8f0;font-family:Segoe UI,Arial,sans-serif;text-align:center}
-  h1{font-size:96px;margin:0;color:#ef4444}
-  h2{margin:8px 0 12px;font-weight:600}
-  p{color:#94a3b8;margin:0}
+  /* ── Base ── */
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  body { font-family: 'Inter', sans-serif; background: #F5F5F5; color: #1A1A1A; }
+
+  /* ── Scrollbar ── */
+  .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+  .custom-scrollbar::-webkit-scrollbar-track { background: #F0F0F0; border-radius: 4px; }
+  .custom-scrollbar::-webkit-scrollbar-thumb { background: #2563EB; border-radius: 4px; }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #60A5FA; }
+
+  /* ── Sticky table headers ── */
+  thead th {
+    position: sticky; top: 0; z-index: 10;
+    background: #1E3A6E;
+    color: #E2E8F0;
+    border-bottom: 2px solid #2563EB;
+  }
+
+  /* ── Table rows ── */
+  tbody tr:nth-child(even) { background: #FAFAFA; }
+  tbody tr:nth-child(odd)  { background: #FFFFFF; }
+  tbody tr:hover { background: #EFF6FF; }
+  tbody td { border-color: #E8E8E8 !important; color: #1A1A1A; }
+
+  /* ── Animations ── */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spin { animation: spin 1s linear infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ── State rows ── */
+  .loading-row td { text-align: center; padding: 2.5rem; color: #888; font-family: 'Inter', sans-serif; }
+  .error-row   td { text-align: center; padding: 2rem;   color: #FF4C4C; }
+
+  /* ── Last update / mono label ── */
+  .last-update { font-size: 11px; color: #999; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.04em; }
+
+  /* ── Status badges ── */
+  .badge-ok    { background: #DCFCE7; color: #15803D; border: 1px solid #BBF7D0; border-radius: 4px; padding: 2px 10px; font-size: 11px; font-weight: 700; letter-spacing:.05em; }
+  .badge-warn  { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; border-radius: 4px; padding: 2px 10px; font-size: 11px; font-weight: 700; letter-spacing:.05em; }
+  .badge-error { background: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA; border-radius: 4px; padding: 2px 10px; font-size: 11px; font-weight: 700; letter-spacing:.05em; }
+
+  /* ── Live pulse dot ── */
+  .auto-dot { width:8px; height:8px; border-radius:50%; background:#16A34A; display:inline-block; animation: pulse 2s infinite; box-shadow: 0 0 4px rgba(22,163,74,.4); }
+
+  /* ── KPI cards accent line ── */
+  .kpi-card { position: relative; overflow: hidden; }
+  .kpi-card::before { content:''; position:absolute; top:0; left:0; width:3px; height:100%; background: #2563EB; }
+  .kpi-card.cyan::before { background: #00EBFF; }
+  .kpi-card.red::before  { background: #FF4C4C; }
+
+  /* ── Nav active indicator ── */
+  a[data-nav].active-nav {
+    color: #FFFFFF !important;
+    background: #2563EB !important;
+    border-right: 3px solid #1D4ED8;
+  }
+
+  /* ── Primary button ── */
+  .btn-primary {
+    background: #2563EB; color: #FFFFFF; font-weight: 700;
+    border-radius: 4px; padding: 4px 14px; font-size: 12px;
+    transition: all .15s;
+  }
+  .btn-primary:hover { background: #1D4ED8; }
+
+  /* ── Secondary/outline button ── */
+  .btn-outline-cyan {
+    background: transparent; color: #1A1A1A;
+    border: 1px solid #CCCCCC; border-radius: 4px;
+    padding: 4px 14px; font-size: 12px; font-weight: 700;
+    transition: all .15s;
+  }
+  .btn-outline-cyan:hover { background: #F0F0F0; }
+
+  .btn-ghost {
+    background: transparent; color: #555555;
+    border: 1px solid #CCCCCC; border-radius: 4px;
+    padding: 4px 14px; font-size: 12px; font-weight: 700;
+    transition: all .15s;
+  }
+  .btn-ghost:hover { border-color: #999; color: #1A1A1A; }
+
+  /* ── Input fields ── */
+  input[type="text"], input[type="search"], input:not([type="checkbox"]):not([type="date"]) {
+    background: #FFFFFF !important; color: #1A1A1A !important;
+    border-color: #CCCCCC !important;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  input[type="date"] {
+    background: #FFFFFF !important; color: #1A1A1A !important;
+    border-color: #CCCCCC !important;
+    color-scheme: light;
+  }
+  input:focus { border-color: #2563EB !important; box-shadow: 0 0 0 3px rgba(37,99,235,.15) !important; }
+
+  /* ── Sidebar ── */
+  aside { background: #0F172A !important; border-right: 1px solid #1E293B !important; }
+
+  /* ── Top header ── */
+  header { background: #0F172A !important; border-bottom: 2px solid #2563EB !important; }
+
+  /* ── Cards ── */
+  .exec-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E5E5;
+    border-radius: 6px;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .exec-card:hover { border-color: #2563EB; box-shadow: 0 2px 12px rgba(37,99,235,.10); }
+
+  /* ── Section full-width overrides ── */
+  body[data-active="saldo"] .tables-col,
+  body[data-active="movimiento"] .tables-col { grid-column: span 12 / span 12; }
+  body[data-active="saldo"] .saldo-scroll,
+  body[data-active="saldo"] .mov-scroll,
+  body[data-active="movimiento"] .saldo-scroll,
+  body[data-active="movimiento"] .mov-scroll { max-height: calc(100vh - 280px); }
+
+  /* ── Yellow text accent ── */
+  .text-accent { color: #2563EB; }
+  .text-cyan   { color: #00EBFF; }
+
+  /* ── Donut chart container ── */
+  #donut-chart { filter: drop-shadow(0 2px 8px rgba(0,0,0,.1)); }
+
+  /* ── FAB ── */
+  .fab {
+    background: #2563EB; color: #FFFFFF;
+    box-shadow: 0 4px 20px rgba(37,99,235,.30);
+  }
+  .fab:hover { background: #1D4ED8; box-shadow: 0 6px 28px rgba(37,99,235,.40); transform: scale(1.06); }
+
+  /* ── Separator lines with cyan ── */
+  .section-divider { border-color: #1E1E1E; }
 </style>
 </head>
-<body>
-  <div>
-    <h1>404</h1>
-    <h2>Fuera de servicio</h2>
-    <p>Este sitio se encuentra cerrado.</p>
+<body class="bg-background text-on-background">
+
+<!-- SideNavBar -->
+<aside class="h-screen fixed left-0 top-0 flex flex-col py-6 z-50 w-40" style="background:#0F172A;border-right:1px solid #1E293B;">
+  <div class="px-4 mb-6 flex flex-col items-center gap-2">
+    <div class="w-16 h-16 flex items-center justify-center rounded-lg overflow-hidden " style="border:1px solid #E5E5E5;">
+      <img alt="Logo" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4NJMHsdDlCg52Ed-P7Bo9t37SoLculsDk4KdYXQhHemRTogxYJNjhTr76JWZ2w9Uwkw7nSEQ9hVWVm4b20NK7QLxgHJvsKk_Vjm8xdHC7-XkqmeUOTuxi52Kb_W_MqJvRi667SqA33Ex--nVyZ-5xua_PcW9Ps3Ta36tI9rid285R6OtPAquWsrHu5VGmij2ABJ0THXPxPz5XDRMolTUzKQEhqlVPgddeGmCKTWfWFuQq-HfO-7r9H512MSPYThjnYpY">
+    </div>
+    <div class="text-center">
+      <h1 class="font-semibold text-[13px] leading-none" style="color:#93C5FD;">Omar Bernales</h1>
+      <p class="text-[10px] mt-0.5" style="color:#94A3B8;">Odan89</p>
+    </div>
+    <div class="w-full border-t mt-1" style="border-color:#1E293B;"></div>
   </div>
+  <nav class="flex-1 space-y-0.5 px-2">
+    <a data-nav="dashboard" onclick="showSection('dashboard')" class="flex flex-col items-center gap-1 px-2 py-3 font-bold active-nav transition-colors duration-200 cursor-pointer" href="#">
+      <span class="material-symbols-outlined text-[20px]">dashboard</span>
+      <span class="text-[10px] font-semibold tracking-wide uppercase">Dashboard</span>
+    </a>
+    <a data-nav="saldo" onclick="showSection('saldo')" class="flex flex-col items-center gap-1 px-2 py-3 transition-colors duration-200 cursor-pointer" style="color:#94A3B8;" href="#">
+      <span class="material-symbols-outlined text-[20px]">inventory_2</span>
+      <span class="text-[10px] font-semibold tracking-wide uppercase">Saldo</span>
+    </a>
+    <a data-nav="movimiento" onclick="showSection('movimiento')" class="flex flex-col items-center gap-1 px-2 py-3 transition-colors duration-200 cursor-pointer" style="color:#94A3B8;" href="#">
+      <span class="material-symbols-outlined text-[20px]">history</span>
+      <span class="text-[10px] font-semibold tracking-wide uppercase">Movimiento</span>
+    </a>
+    <a data-nav="bajas" onclick="showSection('bajas')" class="flex flex-col items-center gap-1 px-2 py-3 transition-colors duration-200 cursor-pointer" style="color:#94A3B8;" href="#">
+      <span class="material-symbols-outlined text-[20px]">trending_down</span>
+      <span class="text-[10px] font-semibold tracking-wide uppercase text-center leading-tight">Rpt. Bajas</span>
+    </a>
+    <a data-nav="articulos" onclick="showSection('articulos')" class="flex flex-col items-center gap-1 px-2 py-3 transition-colors duration-200 cursor-pointer" style="color:#94A3B8;" href="#">
+      <span class="material-symbols-outlined text-[20px]">category</span>
+      <span class="text-[10px] font-semibold tracking-wide uppercase text-center leading-tight">Artículos</span>
+    </a>
+    <a data-nav="anaqueles" onclick="showSection('anaqueles')" class="flex flex-col items-center gap-1 px-2 py-3 transition-colors duration-200 cursor-pointer" style="color:#94A3B8;" href="#">
+      <span class="material-symbols-outlined text-[20px]">shelves</span>
+      <span class="text-[10px] font-semibold tracking-wide uppercase text-center leading-tight">Anaqueles</span>
+    </a>
+    <a data-nav="ocupabilidad" onclick="showSection('ocupabilidad')" class="flex flex-col items-center gap-1 px-2 py-3 transition-colors duration-200 cursor-pointer" style="color:#94A3B8;" href="#">
+      <span class="material-symbols-outlined text-[20px]">grid_view</span>
+      <span class="text-[10px] font-semibold tracking-wide uppercase text-center leading-tight">Ocupabilidad</span>
+    </a>
+  </nav>
+  <div class="px-3 pb-2">
+    <div class="w-full border-t mb-3" style="border-color:#1E293B;"></div>
+    <div class="text-center text-[9px] font-mono" style="color:#475569;letter-spacing:.06em;">Saldo Kamill v2</div>
+  </div>
+</aside>
+
+<!-- TopNavBar -->
+<header class="flex justify-between items-center h-14 px-8 fixed top-0 z-40 w-[calc(100%-10rem)] ml-40" style="background:#1A1A1A;border-bottom:2px solid #FFD100;">
+  <div class="flex items-center gap-4 flex-1">
+    <div class="relative w-full max-w-md">
+      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px]" style="color:#94A3B8;">search</span>
+      <input id="global-search" class="w-full rounded-md pl-10 pr-4 py-2 text-[13px] outline-none transition-all border" placeholder="Filtrar por producto, lote o ubicacion..." style="background:#2A2A2A;border-color:#3A3A3A;color:#F5F5F5;font-family:'JetBrains Mono',monospace;">
+    </div>
+  </div>
+  <div class="flex items-center gap-5">
+    <div class="flex items-center gap-4 pr-5" style="border-right:1px solid #3A3A3A;">
+      <button onclick="mostrarAlertas()" class="relative transition-all" style="color:#94A3B8;" title="Alertas de vencimiento">
+        <span class="material-symbols-outlined text-[22px]">notifications</span>
+        <span id="alert-badge" class="absolute -top-1 -right-1 w-2 h-2 rounded-full hidden" style="background:#EF4444;"></span>
+      </button>
+      <button onclick="mostrarInfoApp()" class="transition-all" style="color:#94A3B8;" title="Información del sistema">
+        <span class="material-symbols-outlined text-[22px]">account_circle</span>
+      </button>
+    </div>
+    <div class="font-black text-[15px] tracking-widest uppercase" style="color:#FFD100;letter-spacing:.10em;">Saldo Kamill<span style="color:#1A1A1A;font-weight:300;letter-spacing:.04em;margin-left:4px;font-size:11px;vertical-align:middle;">WMS</span></div>
+  </div>
+</header>
+
+<!-- Main Content -->
+<main class="mt-14 p-6 min-h-[calc(100vh-56px)] ml-40" style="background:#F5F5F5;">
+
+  <!-- Header -->
+  <div data-section="dashboard" class="mb-6 flex justify-between items-end flex-wrap gap-2">
+    <div>
+      <p class="text-[11px] font-mono uppercase tracking-widest mb-1" style="color:#94A3B8;">Sistema de Gestión de Inventario</p>
+      <h2 class="font-black text-[28px] leading-none" style="color:#1A1A1A;letter-spacing:-.02em;">Resumen de Saldo <span style="color:#FFD100;font-weight:800;">&amp; Stock</span></h2>
+      <p class="text-[13px] mt-1" style="color:#666;">Estado actual de stock y movimientos logísticos en tiempo real.</p>
+    </div>
+    <div class="flex items-center gap-2 pb-1">
+      <span class="auto-dot"></span>
+      <span class="last-update" id="last-update-global">Iniciando auto-actualización cada 5min...</span>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div data-section="dashboard" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="kpi-card exec-card p-5 rounded-md">
+      <div class="flex justify-between items-start mb-3">
+        <div class="p-1.5 rounded" style="background:#FFF8D0;">
+          <span class="material-symbols-outlined text-[20px]" style="color:#2563EB;">inventory_2</span>
+        </div>
+        <span class="text-[10px] font-black tracking-widest uppercase" style="color:#888;">Stock Total</span>
+      </div>
+      <div class="mt-4">
+        <p class="font-black text-[34px] leading-none" style="color:#1A1A1A;" id="kpi-total">—</p>
+        <p class="text-[11px] mt-1.5 font-mono" style="color:#94A3B8;">Unidades en sistema</p>
+      </div>
+    </div>
+    <div class="kpi-card cyan exec-card p-5 rounded-md">
+      <div class="flex justify-between items-start mb-3">
+        <div class="p-1.5 rounded" style="background:#E0FFFE;">
+          <span class="material-symbols-outlined text-[20px]" style="color:#00EBFF;">check_circle</span>
+        </div>
+        <span class="text-[10px] font-black tracking-widest uppercase" style="color:#888;">Disponible</span>
+      </div>
+      <div class="mt-4">
+        <p class="font-black text-[34px] leading-none" style="color:#0891B2;" id="kpi-disponible">—</p>
+        <p class="text-[11px] mt-1.5 font-mono" style="color:#94A3B8;">Lotes vigentes</p>
+      </div>
+    </div>
+    <div class="kpi-card red exec-card p-5 rounded-md">
+      <div class="flex justify-between items-start mb-3">
+        <div class="p-1.5 rounded" style="background:#FFE8E8;">
+          <span class="material-symbols-outlined text-[20px]" style="color:#FF4C4C;">warning</span>
+        </div>
+        <span class="text-[10px] font-black tracking-widest uppercase" style="color:#888;">Vencidos</span>
+      </div>
+      <div class="mt-4">
+        <p class="font-black text-[34px] leading-none" style="color:#DC2626;" id="kpi-bajas">—</p>
+        <p class="text-[11px] mt-1.5 font-mono" style="color:#94A3B8;">Requieren acción</p>
+      </div>
+    </div>
+    <div class="kpi-card exec-card p-5 rounded-md" style="border-left:none;">
+      <div class="flex justify-between items-start mb-3">
+        <div class="p-1.5 rounded" style="background:#FFF8D0;">
+          <span class="material-symbols-outlined text-[20px]" style="color:#2563EB;">visibility</span>
+        </div>
+        <span class="text-[10px] font-black tracking-widest uppercase" style="color:#888;">Alertas</span>
+      </div>
+      <div class="mt-4">
+        <p class="font-black text-[34px] leading-none" style="color:#2563EB;" id="kpi-alertas">—</p>
+        <p class="text-[11px] mt-1.5 font-mono" style="color:#94A3B8;">Próx. a vencer (&lt;90d)</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="grid grid-cols-12 gap-6">
+    <div class="tables-col col-span-12 lg:col-span-9 space-y-6">
+
+      <!-- TABLA SALDO -->
+      <div data-section="dashboard saldo" class="exec-card rounded-md overflow-hidden">
+        <div class="px-5 py-4 flex justify-between items-center flex-wrap gap-2" style="border-bottom:1px solid #E5E5E5;">
+          <div>
+            <h3 class="font-bold text-[15px]" style="color:#1A1A1A;">Saldo de Inventario <span class="text-[12px] font-normal ml-1" style="color:#16A34A;">● LIVE</span></h3>
+            <span class="last-update" id="last-update-saldo"></span>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="exportCSV('saldo')" class="btn-outline-cyan flex items-center gap-1">
+              <span class="material-symbols-outlined text-[16px]">download</span><span>Exportar</span>
+            </button>
+            <!-- Buscar general -->
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-2 text-[16px]" style="color:#94A3B8;">search</span>
+              <input id="search-saldo" oninput="debouncedFilterSaldo()" onkeydown="if(event.key==='Enter')filterSaldo()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-36" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Buscar...">
+            </div>
+            <!-- Filtro WHS -->
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-2 text-[14px]" style="color:#94A3B8;">warehouse</span>
+              <input id="filter-whs-saldo" oninput="debouncedFilterSaldo()" onkeydown="if(event.key==='Enter')filterSaldo()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-28" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="WHS...">
+            </div>
+            <!-- Filtro Código -->
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-2 text-[14px]" style="color:#94A3B8;">qr_code</span>
+              <input id="filter-codigo-saldo" oninput="debouncedFilterSaldo()" onkeydown="if(event.key==='Enter')filterSaldo()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-28" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Cód1, Cód2...">
+            </div>
+            <!-- Filtro Lote -->
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-2 text-[14px]" style="color:#94A3B8;">tag</span>
+              <input id="filter-lote-saldo" oninput="debouncedFilterSaldo()" onkeydown="if(event.key==='Enter')filterSaldo()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-28" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Lote...">
+            </div>
+            <!-- Filtro EAN -->
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-2 text-[14px]" style="color:#94A3B8;">barcode_scanner</span>
+              <input id="filter-ean-saldo" oninput="debouncedFilterSaldo()" onkeydown="if(event.key==='Enter')filterSaldo()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-36" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="EAN 13/14...">
+            </div>
+            <button onclick="filterSaldo()" class="btn-primary flex items-center gap-1 whitespace-nowrap">
+              <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar
+            </button>
+            <button onclick="clearFilterSaldo()" class="btn-ghost flex items-center gap-1 whitespace-nowrap">
+              <span class="material-symbols-outlined text-[16px]">close</span> Limpiar
+            </button>
+            <button onclick="loadSaldo()" id="btn-saldo" class="flex items-center gap-1 font-bold text-[12px] whitespace-nowrap transition-colors" style="color:#2563EB;">
+              <span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar
+            </button>
+            <button onclick="descargarPlantillaSaldo()" id="btn-descargar-plantilla" class="btn-outline-cyan flex items-center gap-1 whitespace-nowrap" style="border-color:#666;color:#666;">
+              <span class="material-symbols-outlined text-[16px]">download</span><span>Descargar Plantilla</span>
+            </button>
+            <input type="file" id="input-plantilla-saldo" accept=".xlsx,.xls,.csv" class="hidden" onchange="cargarPlantillaSaldo(event)">
+            <button onclick="document.getElementById('input-plantilla-saldo').click()" id="btn-plantilla-saldo" class="btn-outline-cyan flex items-center gap-1 whitespace-nowrap" style="border-color:#2563EB;color:#2563EB;">
+              <span class="material-symbols-outlined text-[16px]">upload_file</span><span>Cargar Plantilla</span>
+            </button>
+          </div>
+        </div>
+        <div id="saldo-scroll-inner" class="saldo-scroll overflow-y-auto max-h-[400px] custom-scrollbar" style="will-change:transform">
+          <table class="w-full border-collapse" style="border:1px solid #E5E5E5;">
+            <thead>
+              <tr class="">
+                <th class="font-table-header text-table-header px-3 py-2 text-center w-8" style="border:1px solid #E0E0E0;"><input type="checkbox" id="chk-all-saldo" onchange="toggleAllCheck('tbody-saldo',this.checked)" class="w-4 h-4 accent-blue-200 cursor-pointer"></th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">CODIGO</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">DESCRIPCION</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E5E5E5;">EAN 13 / 14</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">WHS</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">UBICACION</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">LOTE BPCS</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">LOTE</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">EXPIRA</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">CANTIDAD</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">ESTADO</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-saldo">
+              <tr class="loading-row"><td colspan="10"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Cargando datos desde Google Sheets...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TABLA MOVIMIENTOS -->
+      <div data-section="dashboard movimiento" class="exec-card rounded-md overflow-hidden">
+        <div class="px-5 py-4 flex justify-between items-center flex-wrap gap-2" style="border-bottom:1px solid #E5E5E5;">
+          <div>
+            <h3 class="font-bold text-[15px]" style="color:#1A1A1A;">Movimientos</h3>
+            <span class="last-update" id="last-update-mov"></span>
+          </div>
+          <div class="flex items-center gap-3 flex-wrap justify-end">
+            <div class="flex items-center gap-2">
+              <label class="text-[12px]" style="color:#666;">Desde:</label>
+              <input id="fecha-desde" class="font-label-data text-[12px] rounded-md px-2 py-1 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;color-scheme:light;" type="date">
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-[12px]" style="color:#666;">Hasta:</label>
+              <input id="fecha-hasta" class="font-label-data text-[12px] rounded-md px-2 py-1 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;color-scheme:light;" type="date">
+            </div>
+            <button onclick="exportCSV('mov')" class="btn-outline-cyan flex items-center gap-1">
+              <span class="material-symbols-outlined text-[16px]">download</span><span>Exportar</span>
+            </button>
+            <button onclick="exportMovTRFMAS()" class="btn-ghost flex items-center gap-1 whitespace-nowrap" style="border-color:#D97706;color:#D97706;">
+              <span class="material-symbols-outlined text-[16px]">table_view</span><span>TRFMAS</span>
+            </button>
+            <div class="flex items-center gap-2">
+              <label class="text-[12px]" style="color:#666;">Estado:</label>
+              <select id="filter-comentario-mov" onchange="filterMov()" class="font-label-data text-[12px] rounded-md px-2 py-1 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;">
+                <option value="">Todos</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="trasladado">Trasladado</option>
+              </select>
+            </div>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-2 text-[16px]" style="color:#94A3B8;">search</span>
+              <input id="search-mov" oninput="debouncedFilterMov()" onkeydown="if(event.key==='Enter')filterMov()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-40" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Buscar...">
+            </div>
+            <button onclick="filterMov()" class="btn-primary flex items-center gap-1 whitespace-nowrap">
+              <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar
+            </button>
+            <button onclick="clearFilterMov()" class="btn-ghost flex items-center gap-1 whitespace-nowrap">
+              <span class="material-symbols-outlined text-[16px]">close</span> Limpiar
+            </button>
+            <button onclick="loadMov()" id="btn-mov" class="flex items-center gap-1 font-bold text-[12px] whitespace-nowrap transition-colors" style="color:#2563EB;">
+              <span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar
+            </button>
+          </div>
+        </div>
+        <div id="mov-scroll-inner" class="mov-scroll overflow-y-auto max-h-[400px] custom-scrollbar" style="will-change:transform">
+          <table class="w-full border-collapse" style="border:1px solid #E5E5E5;">
+            <thead>
+              <tr class="">
+                <th class="font-table-header text-table-header px-3 py-2 text-center w-8" style="border:1px solid #E0E0E0;"><input type="checkbox" id="chk-all-mov" onchange="toggleAllCheck('tbody-mov',this.checked)" class="w-4 h-4 accent-blue-200 cursor-pointer"></th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">FECHA / HORA</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">CODIGO</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">LOTE BPCS</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">UBIC. ORIGEN</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">UBIC. DESTINO</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">CANTIDAD</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">USUARIO</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">ESTADO</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-mov">
+              <tr class="loading-row"><td colspan="9"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Cargando datos desde Google Sheets...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TABLA ALERTAS -->
+      <div data-section="dashboard saldo" class="exec-card rounded-md overflow-hidden">
+        <div class="px-5 py-4 flex justify-between items-center flex-wrap gap-2" style="border-bottom:1px solid #E5E5E5;">
+          <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined" style="color:#2563EB;">notification_important</span>
+            <div>
+              <h3 class="font-bold text-[15px]" style="color:#1A1A1A;">Alertas de Vencimiento Criticas</h3>
+              <span class="last-update" id="last-update-alertas"></span>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <button onclick="exportCSV('alertas')" class="btn-outline-cyan flex items-center gap-1">
+              <span class="material-symbols-outlined text-[16px]">download</span><span>Exportar</span>
+            </button>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-2 text-[16px]" style="color:#94A3B8;">warehouse</span>
+              <input id="filter-whs-alertas" onkeydown="if(event.key==='Enter')filterAlertas()" oninput="debouncedFilterAlertas()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-28" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="WHS...">
+            </div>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined absolute left-2 text-[16px]" style="color:#94A3B8;">search</span>
+              <input id="search-alertas" onkeydown="if(event.key==='Enter')filterAlertas()" oninput="debouncedFilterAlertas()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-40" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Buscar...">
+            </div>
+            <button onclick="filterAlertas()" class="btn-primary flex items-center gap-1 whitespace-nowrap">
+              <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar
+            </button>
+            <button onclick="clearFilterAlertas()" class="btn-ghost flex items-center gap-1 whitespace-nowrap">
+              <span class="material-symbols-outlined text-[16px]">close</span> Limpiar
+            </button>
+            <button onclick="loadSaldo()" id="btn-alertas" class="flex items-center gap-1 font-bold text-[12px] whitespace-nowrap transition-colors" style="color:#2563EB;">
+              <span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar
+            </button>
+          </div>
+        </div>
+        <div class="overflow-y-auto max-h-[400px] custom-scrollbar">
+          <table class="w-full border-collapse" style="border:1px solid #E5E5E5;">
+            <thead>
+              <tr class="">
+                <th class="font-table-header text-table-header px-3 py-2 text-center w-8" style="border:1px solid #E0E0E0;"><input type="checkbox" id="chk-all-alertas" onchange="toggleAllCheck('tbody-alertas',this.checked)" class="w-4 h-4 accent-blue-200 cursor-pointer"></th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">CODIGO</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">DESCRIPCION</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">LOTE</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">WHS</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">UBICACION</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">CANTIDAD</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">FECHA VENCE</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">DIAS REST.</th>
+                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">ESTADO</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-alertas">
+              <tr class="loading-row"><td colspan="9"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Cargando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Column -->
+    <div data-section="dashboard" class="col-span-12 lg:col-span-3 space-y-8">
+      <div class="exec-card p-5 rounded-md">
+        <h3 class="font-bold text-[15px] mb-4" style="color:#1A1A1A;">Estado de Lotes</h3>
+        <div class="relative w-36 h-36 mx-auto mb-6">
+          <canvas id="donut-chart" width="144" height="144"></canvas>
+          <div class="absolute inset-4 rounded-full flex flex-col items-center justify-center pointer-events-none" style="background:#FFFFFF;">
+            <span class="font-black text-[20px]" style="color:#1A1A1A;" id="donut-pct">—</span>
+            <span class="text-[10px] font-mono" style="color:#94A3B8;">Vigentes</span>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-[13px]" style="color:#1A1A1A;">
+            <div class="flex items-center gap-2"><div class="w-2.5 h-2.5 rounded-full" style="background:#2563EB;"></div><span>Vigentes</span></div>
+            <span class="font-label-data" style="color:#2563EB;" id="legend-vigentes">—</span>
+          </div>
+          <div class="flex items-center justify-between text-[13px]" style="color:#1A1A1A;">
+            <div class="flex items-center gap-2"><div class="w-2.5 h-2.5 rounded-full" style="background:#00EBFF;"></div><span>Por Vencer</span></div>
+            <span class="font-label-data" style="color:#0891B2;" id="legend-cercanos">—</span>
+          </div>
+          <div class="flex items-center justify-between text-[13px]" style="color:#1A1A1A;">
+            <div class="flex items-center gap-2"><div class="w-2.5 h-2.5 rounded-full" style="background:#FF4C4C;"></div><span>Vencidos</span></div>
+            <span class="font-label-data" style="color:#DC2626;" id="legend-vencidos">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Consulta Rápida de Lote -->
+      <div class="exec-card p-5 rounded-md">
+        <h3 class="font-bold text-[15px] mb-4" style="color:#1A1A1A;">Consulta Rápida de Lote</h3>
+        <div class="relative flex items-center mb-3">
+          <span class="material-symbols-outlined absolute left-3 text-[16px]" style="color:#94A3B8;">search</span>
+          <input id="lote-query" onkeydown="if(event.key==='Enter')buscarLote()" class="w-full font-label-data text-[13px] rounded-md pl-9 pr-3 py-2 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Digite Lote BPCS...">
+        </div>
+        <button onclick="buscarLote()" class="w-full btn-primary flex items-center justify-center gap-1 mb-3 rounded-md">
+          <span class="material-symbols-outlined text-[16px]">manage_search</span> Buscar
+        </button>
+        <!-- Encabezado info del lote (aparece tras búsqueda) -->
+        <div id="lote-header" class="hidden mb-3 pb-3" style="border-bottom:1px solid #E5E5E5;">
+          <p class="font-label-data text-[11px] uppercase tracking-wide mb-1" style="color:#94A3B8;">Producto</p>
+          <p class="text-[13px] font-bold leading-tight" style="color:#1A1A1A;" id="lote-desc-val">—</p>
+          <div class="flex gap-4 mt-2">
+            <div>
+              <p class="font-table-header text-table-header" style="color:#94A3B8;">LOTE FÍSICO</p>
+              <p class="font-label-data text-[13px] font-bold" style="color:#1A1A1A;" id="lote-fisico-val">—</p>
+            </div>
+            <div>
+              <p class="font-table-header text-table-header" style="color:#94A3B8;">EXPIRACIÓN</p>
+              <p class="font-label-data text-[13px] font-bold" id="lote-expira-val">—</p>
+            </div>
+            <div>
+              <p class="font-table-header text-table-header" style="color:#94A3B8;">ESTADO</p>
+              <p id="lote-estado-val" class="mt-0.5">—</p>
+            </div>
+          </div>
+        </div>
+        <!-- Tabla de ubicaciones -->
+        <div id="lote-tabla" class="hidden">
+          <p class="font-table-header text-table-header mb-2" style="color:#94A3B8;">UBICACIONES (<span id="lote-count">0</span>)</p>
+          <div class="overflow-y-auto max-h-48 custom-scrollbar rounded" style="border:1px solid #E5E5E5;">
+            <table class="w-full border-collapse text-[11px]">
+              <thead>
+                <tr class="">
+                  <th class="px-2 py-1.5 text-left font-bold tracking-wide">UBIC.</th>
+                  <th class="px-2 py-1.5 text-left font-bold tracking-wide">WHS</th>
+                  <th class="px-2 py-1.5 text-right font-bold tracking-wide">CANT.</th>
+                </tr>
+              </thead>
+              <tbody id="lote-tbody"></tbody>
+            </table>
+          </div>
+          <div class="flex justify-between items-center mt-2 pt-2" style="border-top:1px solid #E5E5E5;">
+            <span class="font-table-header text-table-header" style="color:#94A3B8;">TOTAL</span>
+            <span class="font-label-data text-[13px] font-bold" style="color:#2563EB;" id="lote-total">—</span>
+          </div>
+        </div>
+        <p id="lote-msg" class="text-[12px] mt-1 hidden" style="color:#888;"></p>
+      </div>
+
+      <!-- Ocupabilidad -->
+      <div class="exec-card p-5 rounded-md">
+        <div class="flex items-center justify-between mb-1">
+          <h3 class="font-bold text-[15px]" style="color:#1A1A1A;">Ocupabilidad</h3>
+          <span class="font-label-data text-[12px] font-bold" style="color:#2563EB;" id="ocup-fecha-hoy">—</span>
+        </div>
+        <p class="font-table-header text-table-header mb-3" style="color:#94A3B8;">NAVE 2 · LURIN</p>
+
+        <div class="space-y-2 mb-4">
+          <div class="flex items-center justify-between text-[13px]" style="color:#1A1A1A;">
+            <span>Ubicaciones ocupadas</span>
+            <span class="font-label-data font-bold" id="ocup-alturas-val">—</span>
+          </div>
+          <div class="flex items-center justify-between text-[13px]" style="color:#1A1A1A;">
+            <span>Anaqueles / piso</span>
+            <span class="font-label-data font-bold" id="ocup-piso-val">36</span>
+          </div>
+          <div class="flex justify-between items-center mt-2 pt-2" style="border-top:1px solid #E5E5E5;">
+            <span class="font-table-header text-table-header" style="color:#94A3B8;">TOTAL A REGISTRAR HOY</span>
+            <span class="font-label-data text-[16px] font-bold" style="color:#2563EB;" id="ocup-total-val">—</span>
+          </div>
+        </div>
+
+        <button onclick="alimentarOcupabilidad()" id="btn-alimentar-ocupabilidad" class="w-full btn-primary flex items-center justify-center gap-1 rounded-md">
+          <span class="material-symbols-outlined text-[16px]">bolt</span> Alimentar
+        </button>
+        <p id="ocup-msg" class="text-[12px] mt-2"></p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- SECCIÓN REPORTE DE BAJAS -->
+  <div data-section="bajas">
+    <div class="exec-card rounded-md overflow-hidden">
+      <div class="px-5 py-4 flex justify-between items-center flex-wrap gap-3" style="border-bottom:1px solid #E5E5E5;">
+        <div>
+          <h3 class="font-bold text-[15px]" style="color:#1A1A1A;">Reporte de Bajas</h3>
+          <span class="last-update" id="last-update-bajas"></span>
+        </div>
+        <div class="flex items-center gap-3 flex-wrap">
+          <div class="flex items-center gap-2">
+            <label class="text-[12px]" style="color:#666;">Desde:</label>
+            <input id="bajas-desde" type="date" class="font-label-data text-[12px] rounded-md px-2 py-1 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;color-scheme:light;">
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-[12px]" style="color:#666;">Hasta:</label>
+            <input id="bajas-hasta" type="date" class="font-label-data text-[12px] rounded-md px-2 py-1 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;color-scheme:light;">
+          </div>
+          <button onclick="exportCSV('bajas')" class="btn-outline-cyan flex items-center gap-1">
+            <span class="material-symbols-outlined text-[16px]">download</span><span>Exportar</span>
+          </button>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-2 text-[16px]" style="color:#94A3B8;">place</span>
+            <input id="filter-destino-bajas" oninput="debouncedFilterBajas()" onkeydown="if(event.key==='Enter')filterBajas()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-32" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Ubic. Destino...">
+          </div>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-2 text-[16px]" style="color:#94A3B8;">search</span>
+            <input id="search-bajas" oninput="debouncedFilterBajas()" onkeydown="if(event.key==='Enter')filterBajas()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-40" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Buscar...">
+          </div>
+          <button onclick="filterBajas()" class="btn-primary flex items-center gap-1 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar
+          </button>
+          <button onclick="clearFilterBajas()" class="btn-ghost flex items-center gap-1 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[16px]">close</span> Limpiar
+          </button>
+          <button onclick="loadBajas()" id="btn-bajas" class="flex items-center gap-1 font-bold text-[12px] whitespace-nowrap transition-colors" style="color:#2563EB;">
+            <span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar
+          </button>
+        </div>
+      </div>
+      <div id="bajas-scroll-inner" class="overflow-y-auto max-h-[calc(100vh-280px)] custom-scrollbar" style="will-change:transform">
+        <table class="w-full border-collapse" style="border:1px solid #E5E5E5;">
+          <thead>
+            <tr class="">
+              <th class="font-table-header text-table-header px-3 py-2 text-center w-8" style="border:1px solid #E0E0E0;"><input type="checkbox" id="chk-all-bajas" onchange="toggleAllCheck('tbody-bajas',this.checked)" class="w-4 h-4 accent-blue-200 cursor-pointer"></th>
+              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">FECHA</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">CODIGO</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">DESCRIPCION</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">EAN13</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">LOTE</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">EXPIRA</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">CANTIDAD</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">BODEGA</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">UBIC. ORIGEN</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">UBIC. DESTINO</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">ESTATUS</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">USUARIO</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-bajas">
+            <tr class="loading-row"><td colspan="12"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Cargando datos desde Google Sheets...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN MAESTRA DE ARTÍCULOS -->
+  <div data-section="articulos">
+    <div class="exec-card rounded-md overflow-hidden">
+      <div class="px-5 py-4 flex justify-between items-center flex-wrap gap-3" style="border-bottom:1px solid #E5E5E5;">
+        <div>
+          <h3 class="font-bold text-[15px]" style="color:#1A1A1A;">Maestra de Artículos</h3>
+          <span class="last-update" id="last-update-articulos"></span>
+        </div>
+        <div class="flex items-center gap-3 flex-wrap">
+          <button onclick="exportCSV('articulos')" class="btn-outline-cyan flex items-center gap-1">
+            <span class="material-symbols-outlined text-[16px]">download</span><span>Exportar</span>
+          </button>
+          <select id="filter-estado-articulos" onchange="filterArticulos()" class="font-label-data text-[12px] rounded-md px-2 py-1 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;">
+            <option value="">Estado: Todos</option>
+            <option value="activo">Activo</option>
+            <option value="inactivo">Inactivo</option>
+          </select>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-2 text-[16px]" style="color:#AAA;">search</span>
+            <input id="search-articulos" oninput="debouncedFilterArticulos()" onkeydown="if(event.key==='Enter')filterArticulos()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-48" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Buscar código, descripción...">
+          </div>
+          <button onclick="filterArticulos()" class="btn-primary flex items-center gap-1 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar
+          </button>
+          <button onclick="clearFilterArticulos()" class="btn-ghost flex items-center gap-1 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[16px]">close</span> Limpiar
+          </button>
+          <button onclick="loadArticulos()" id="btn-articulos" class="flex items-center gap-1 font-bold text-[12px] whitespace-nowrap transition-colors" style="color:#2563EB;">
+            <span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar
+          </button>
+          <button onclick="descargarPlantillaArticulos()" id="btn-descargar-plantilla-art" class="btn-outline-cyan flex items-center gap-1 whitespace-nowrap" style="border-color:#666;color:#666;">
+            <span class="material-symbols-outlined text-[16px]">download</span><span>Descargar Plantilla</span>
+          </button>
+          <input type="file" id="input-plantilla-articulos" accept=".xlsx,.xls,.csv" class="hidden" onchange="cargarPlantillaArticulos(event)">
+          <button onclick="document.getElementById('input-plantilla-articulos').click()" id="btn-plantilla-articulos" class="btn-outline-cyan flex items-center gap-1 whitespace-nowrap" style="border-color:#2563EB;color:#2563EB;">
+            <span class="material-symbols-outlined text-[16px]">upload_file</span><span>Cargar Plantilla</span>
+          </button>
+        </div>
+      </div>
+      <div class="overflow-y-auto max-h-[calc(100vh-280px)] custom-scrollbar" style="will-change:transform">
+        <table class="w-full border-collapse" style="border:1px solid #E5E5E5;">
+          <thead>
+            <tr>
+              <th class="font-table-header text-table-header px-3 py-2 text-center w-8" style="border:1px solid #E0E0E0;"><input type="checkbox" id="chk-all-articulos" onchange="toggleAllCheck('tbody-articulos',this.checked)" class="w-4 h-4 accent-blue-600 cursor-pointer"></th>
+              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">CÓDIGO</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">CÓDIGO BPCS</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-left" style="border:1px solid #E0E0E0;">DESCRIPCIÓN</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">EAN 13</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">EAN 14</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">ESTADO COD.</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-articulos">
+            <tr class="loading-row"><td colspan="7"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Cargando datos desde Google Sheets...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN MAESTRA DE ANAQUELES -->
+  <div data-section="anaqueles">
+    <div class="exec-card rounded-md overflow-hidden">
+      <div class="px-5 py-4 flex justify-between items-center flex-wrap gap-3" style="border-bottom:1px solid #E5E5E5;">
+        <div>
+          <h3 class="font-bold text-[15px]" style="color:#1A1A1A;">Maestra de Anaqueles</h3>
+          <span class="last-update" id="last-update-anaqueles"></span>
+        </div>
+        <div class="flex items-center gap-3 flex-wrap">
+          <button onclick="exportCSV('anaqueles')" class="btn-outline-cyan flex items-center gap-1">
+            <span class="material-symbols-outlined text-[16px]">download</span><span>Exportar</span>
+          </button>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-2 text-[16px]" style="color:#AAA;">warehouse</span>
+            <input id="filter-whs-anaqueles" oninput="debouncedFilterAnaqueles()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-28" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Bodega...">
+          </div>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-2 text-[16px]" style="color:#AAA;">search</span>
+            <input id="search-anaqueles" oninput="debouncedFilterAnaqueles()" onkeydown="if(event.key==='Enter')filterAnaqueles()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-40" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Buscar ubicación...">
+          </div>
+          <button onclick="filterAnaqueles()" class="btn-primary flex items-center gap-1 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar
+          </button>
+          <select id="filter-estatus-anaqueles" onchange="filterAnaqueles()" class="font-label-data text-[12px] rounded-md px-2 py-1 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;">
+            <option value="">Estatus: Todos</option>
+            <option value="disponible">Disponible</option>
+            <option value="ocupado">Ocupado</option>
+          </select>
+          <select id="filter-tipo-anaqueles" onchange="filterAnaqueles()" class="font-label-data text-[12px] rounded-md px-2 py-1 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;">
+            <option value="">Tipo: Todos</option>
+            <option value="BIN">BIN</option>
+            <option value="ANAQUEL">ANAQUEL</option>
+            <option value="ALTURA">ALTURA</option>
+          </select>
+          <button onclick="clearFilterAnaqueles()" class="btn-ghost flex items-center gap-1 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[16px]">close</span> Limpiar
+          </button>
+          <button onclick="loadAnaqueles()" id="btn-anaqueles" class="flex items-center gap-1 font-bold text-[12px] whitespace-nowrap transition-colors" style="color:#2563EB;">
+            <span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar
+          </button>
+        </div>
+      </div>
+      <div class="px-5 pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="rounded-md p-3" style="background:#F8FAFC;border:1px solid #E5E5E5;">
+          <div class="font-label-data text-[11px] font-bold flex items-center gap-1" style="color:#707978;"><span class="material-symbols-outlined text-[16px]">inventory_2</span>BINES</div>
+          <div class="flex items-center gap-4 mt-1">
+            <span class="text-[14px]" style="color:#1A1A1A;"><b id="kpi-bin-disp" style="color:#15803D;">—</b> Disponibles</span>
+            <span class="text-[14px]" style="color:#1A1A1A;"><b id="kpi-bin-ocup" style="color:#B91C1C;">—</b> Ocupados</span>
+          </div>
+        </div>
+        <div class="rounded-md p-3" style="background:#F8FAFC;border:1px solid #E5E5E5;">
+          <div class="font-label-data text-[11px] font-bold flex items-center gap-1" style="color:#707978;"><span class="material-symbols-outlined text-[16px]">shelves</span>ANAQUEL</div>
+          <div class="flex items-center gap-4 mt-1">
+            <span class="text-[14px]" style="color:#1A1A1A;"><b id="kpi-anaquel-disp" style="color:#15803D;">—</b> Disponibles</span>
+            <span class="text-[14px]" style="color:#1A1A1A;"><b id="kpi-anaquel-ocup" style="color:#B91C1C;">—</b> Ocupados</span>
+          </div>
+        </div>
+        <div class="rounded-md p-3" style="background:#F8FAFC;border:1px solid #E5E5E5;">
+          <div class="font-label-data text-[11px] font-bold flex items-center gap-1" style="color:#707978;"><span class="material-symbols-outlined text-[16px]">height</span>ALTURA</div>
+          <div class="flex items-center gap-4 mt-1">
+            <span class="text-[14px]" style="color:#1A1A1A;"><b id="kpi-altura-disp" style="color:#15803D;">—</b> Disponibles</span>
+            <span class="text-[14px]" style="color:#1A1A1A;"><b id="kpi-altura-ocup" style="color:#B91C1C;">—</b> Ocupados</span>
+          </div>
+        </div>
+      </div>
+      <div class="overflow-y-auto max-h-[calc(100vh-280px)] custom-scrollbar" style="will-change:transform">
+        <table class="w-full border-collapse" style="border:1px solid #E5E5E5;">
+          <thead>
+            <tr>
+              <th class="font-table-header text-table-header px-3 py-2 text-center w-8" style="border:1px solid #E0E0E0;"><input type="checkbox" id="chk-all-anaqueles" onchange="toggleAllCheck('tbody-anaqueles',this.checked)" class="w-4 h-4 accent-blue-600 cursor-pointer"></th>
+              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">TIPO</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">BODEGA</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">RACK</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">POSICIÓN</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">NIVEL</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">UBICACIÓN</th>
+              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">ESTATUS</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-anaqueles">
+            <tr class="loading-row"><td colspan="8"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Cargando datos desde Google Sheets...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN OCUPABILIDAD -->
+  <div data-section="ocupabilidad">
+    <div class="exec-card rounded-md overflow-hidden">
+      <div class="px-5 py-4 flex justify-between items-center flex-wrap gap-3" style="border-bottom:1px solid #E5E5E5;">
+        <div>
+          <h3 class="font-bold text-[15px]" style="color:#1A1A1A;">Ocupabilidad</h3>
+          <span class="last-update" id="last-update-ocupabilidad"></span>
+        </div>
+        <div class="flex items-center gap-3 flex-wrap">
+          <button onclick="exportCSV('ocupabilidad')" class="btn-outline-cyan flex items-center gap-1">
+            <span class="material-symbols-outlined text-[16px]">download</span><span>Exportar</span>
+          </button>
+          <select id="filter-mes-ocupabilidad" onchange="filterOcupabilidad()" class="font-label-data text-[12px] rounded-md px-2 py-1 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;">
+            <option value="">Mes: Todos</option>
+          </select>
+          <button onclick="clearFilterOcupabilidad()" class="btn-ghost flex items-center gap-1 whitespace-nowrap">
+            <span class="material-symbols-outlined text-[16px]">close</span> Limpiar
+          </button>
+          <button onclick="loadOcupabilidad()" id="btn-ocupabilidad" class="flex items-center gap-1 font-bold text-[12px] whitespace-nowrap transition-colors" style="color:#2563EB;">
+            <span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar
+          </button>
+        </div>
+      </div>
+      <div class="overflow-auto max-h-[calc(100vh-280px)] custom-scrollbar" style="will-change:transform">
+        <table class="w-full border-collapse" style="border:1px solid #E5E5E5;">
+          <thead id="thead-ocupabilidad"></thead>
+          <tbody id="tbody-ocupabilidad">
+            <tr class="loading-row"><td colspan="42"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Cargando datos desde Google Sheets...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+
+</main>
+
+<!-- FAB -->
+<button class="fab fixed bottom-8 right-8 w-14 h-14 rounded-full flex items-center justify-center active:scale-95 transition-all z-50">
+  <span class="material-symbols-outlined text-[28px]">barcode_scanner</span>
+</button>
+
+<script>
+// =============================================
+// CONFIGURACION
+// =============================================
+const URL_SALDO = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vREnptY5onM9KVFslXKx_3aFSaLIVBgNSZxcMKiiZ6WpgxACTSoxnyhyGS8784QjaDcIwDS5szwIXs4/pub?gid=273620597&single=true&output=csv';
+const URL_MOV   = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vREnptY5onM9KVFslXKx_3aFSaLIVBgNSZxcMKiiZ6WpgxACTSoxnyhyGS8784QjaDcIwDS5szwIXs4/pub?gid=2101441845&single=true&output=csv';
+const URL_BAJAS = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vREnptY5onM9KVFslXKx_3aFSaLIVBgNSZxcMKiiZ6WpgxACTSoxnyhyGS8784QjaDcIwDS5szwIXs4/pub?gid=868163741&single=true&output=csv';
+const URL_ARTICULOS = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSMljx9UbVppkAvRK0_8TeEo4AjwXrslkWifhKW6ABsJ5brryaZRsb9_cDEbszR2ymkqIbUQuu58pld/pub?gid=649948627&single=true&output=csv';
+const URL_ANAQUELES = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSMljx9UbVppkAvRK0_8TeEo4AjwXrslkWifhKW6ABsJ5brryaZRsb9_cDEbszR2ymkqIbUQuu58pld/pub?gid=860593924&single=true&output=csv';
+const URL_OCUPABILIDAD = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSMljx9UbVppkAvRK0_8TeEo4AjwXrslkWifhKW6ABsJ5brryaZRsb9_cDEbszR2ymkqIbUQuu58pld/pub?gid=1246131413&single=true&output=csv';
+
+// ── CARGA DE PLANTILLA (sobre-escribe la pestaña "0. SALDO") ──
+// Pega aquí la URL de despliegue de tu Apps Script (termina en /exec)
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxrA418Z6kagA8RpQnIY_Z2Q8gp5w2rWPk6TgwmTaIM_Xs87Lot3cY69cCUK6HkSR1Iqw/exec';
+// Apps Script del spreadsheet de Artículos/Anaqueles/Ocupabilidad (distinto al de Saldo/Movimientos)
+const APPS_SCRIPT_URL_OCUPABILIDAD = 'https://script.google.com/macros/s/AKfycbwvEVTXUagPtYHkzK9tremFTeFi19KOsXj9EpbdVMF4Hlk5Yi8aHkPj4YFDae5039-wHg/exec';
+// Cantidad fija de ubicaciones de piso que siempre se suman al total diario de Ocupabilidad
+const PISO_FIJO = 36;
+// Debe ser EXACTAMENTE el mismo texto que la constante TOKEN en Code.gs
+const UPLOAD_TOKEN = '2026';
+
+const ALERT_DAYS = 90;
+const CACHE_TTL  = 5 * 60 * 1000; // 5 minutos en ms
+
+// ── CACHÉ EN sessionStorage ──────────────────
+// Los datos se guardan con timestamp. Si tienen menos de 5 min, no se vuelven a pedir.
+// Al presionar "Actualizar" se fuerza ignorar el caché.
+function cacheGet(key) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    const { ts, data } = JSON.parse(raw);
+    if (Date.now() - ts > CACHE_TTL) { sessionStorage.removeItem(key); return null; }
+    return data;
+  } catch { return null; }
+}
+function cacheSet(key, data) {
+  try { sessionStorage.setItem(key, JSON.stringify({ ts: Date.now(), data })); } catch {}
+}
+function cacheClear(key) {
+  try { sessionStorage.removeItem(key); } catch {}
+}
+
+async function fetchCSV(url, forceRefresh = false) {
+  const cacheKey = 'csv_' + btoa(url.split('gid=')[1] || url).slice(0, 12);
+
+  if (!forceRefresh) {
+    const cached = cacheGet(cacheKey);
+    if (cached) return cached;
+  }
+
+  const proxies = [
+    u => u + '&t=' + Date.now(),
+    u => `https://corsproxy.io/?${encodeURIComponent(u)}`,
+    u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+    u => `https://proxy.cors.sh/${u}`,
+  ];
+
+  for (const buildUrl of proxies) {
+    try {
+      const r = await fetch(buildUrl(url), { signal: AbortSignal.timeout(10000) });
+      if (r.ok) {
+        const text = await r.text();
+        if (text && text.length > 10) {
+          cacheSet(cacheKey, text);
+          return text;
+        }
+      }
+    } catch {}
+  }
+
+  throw new Error('No se pudo obtener los datos. Verifica tu conexion.');
+}
+
+let dataSaldo = [];
+let dataMov   = [];
+let dataBajas = [];
+let dataArticulos = [];
+let dataAnaqueles  = [];
+let dataOcupabilidad = [];
+
+// =============================================
+// PARSE CSV (manejo de comillas y comas)
+// =============================================
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/);
+  if (lines.length < 2) return { headers: [], rows: [] };
+  const parseRow = (line) => {
+    const result = []; let inQ = false, cur = '';
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] === '"') { inQ = !inQ; }
+      else if (line[i] === ',' && !inQ) { result.push(cur.trim()); cur = ''; }
+      else { cur += line[i]; }
+    }
+    result.push(cur.trim());
+    return result;
+  };
+  const headers = parseRow(lines[0]);
+  const rows = lines.slice(1).map(l => parseRow(l));
+  return { headers, rows };
+}
+
+function toObjects(headers, rows) {
+  return rows.map(r => {
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = (r[i] || '').trim());
+    return obj;
+  }).filter(o => Object.values(o).some(v => v !== ''));
+}
+
+function ts() {
+  return 'Actualizado: ' + new Date().toLocaleTimeString('es-PE', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+
+// =============================================
+// DETECCION AUTOMATICA DE COLUMNAS
+// =============================================
+function detectCol(keys, patterns) {
+  for (const pat of patterns) {
+    const found = keys.find(k => pat.test(k));
+    if (found) return found;
+  }
+  return null;
+}
+
+function getSaldoCols(keys) {
+  // Buscamos el nombre exacto de la columna "SALDO" (limpiando espacios)
+  const colSaldo = keys.find(k => k.trim().toUpperCase() === "SALDO");
+  
+  return {
+    codigo:      detectCol(keys, [/^cod/i, /sku/i, /item/i]) || keys[0],
+    desc:        detectCol(keys, [/desc/i, /nombre/i]) || keys[1],
+    whs:         detectCol(keys, [/whs/i]) || keys[2], 
+    ubic:        detectCol(keys, [/ubic/i, /loc/i]) || keys[3], 
+    lote_bpcs:   detectCol(keys, [/lote bpcs/i]),
+    lote_fisico: detectCol(keys, [/lote fisico/i]),
+    expira:      detectCol(keys, [/expir/i, /fecha/i]) || keys[5],
+    
+    // CORRECCIÓN: Usamos la variable colSaldo directamente
+    cantidad:    colSaldo 
+  };
+}
+  
+function getMovCols(keys) {
+  // Depuración opcional: console.log("Cabeceras de movimientos:", keys);
+  
+  return {
+    fecha:    detectCol(keys, [/fecha/i, /registro/i, /time/i]) || keys[1],
+    codigo:   detectCol(keys, [/^RBRPD$/i, /codigo/i]) || keys[5],
+    
+    // AQUÍ ESTÁ EL CAMBIO:
+    bpcs:     detectCol(keys, [/^RBLOT$/i, /^RCCUS$/i, /bpcs/i]) || keys[2],
+    
+    lote:     null, 
+    origen:   detectCol(keys, [/^RFRLC$/i, /origen/i]) || keys[8],
+    destino:  detectCol(keys, [/^RTOLC$/i, /destino/i, /to/i]) || keys[9],
+    cantidad: detectCol(keys, [/^RQTYT$/i, /cantidad/i, /qty/i]) || keys[7],
+    usuario:  detectCol(keys, [/^RCOM$/i, /usuario/i, /user/i]) || keys[12],
+    id:         detectCol(keys, [/^id$/i]) || keys[0],
+    comentario: detectCol(keys, [/^comentario$/i, /coment/i]) || keys[13],
+  };
+}
+
+// =============================================
+// COLUMNAS — MAESTRA DE ARTICULOS (solo A-F)
+// =============================================
+function getArticulosCols(keys) {
+  return {
+    idMaestra:  detectCol(keys, [/id\s*maestra/i]) || keys[0],
+    codigo:     detectCol(keys, [/^codigo$/i]) || keys[1],
+    codigoBpcs: detectCol(keys, [/codigo\s*bpcs/i]) || keys[2],
+    desc:       detectCol(keys, [/descripc/i]) || keys[3],
+    ean13:      detectCol(keys, [/ean\s*13/i]) || keys[4],
+    ean14:      detectCol(keys, [/ean\s*14/i]) || keys[5],
+  };
+}
+
+// =============================================
+// COLUMNAS — OCUPABILIDAD
+// =============================================
+// =============================================
+// COLUMNAS — MAESTRA DE ANAQUELES
+// =============================================
+function getAnaquelesCols(keys) {
+  return {
+    id:        detectCol(keys, [/id\s*anaquel/i]) || keys[0],
+    tipo:      detectCol(keys, [/^tipo$/i]) || keys[1],
+    bodega:    detectCol(keys, [/bodega/i]) || keys[2],
+    rack:      detectCol(keys, [/^rack$/i]) || keys[3],
+    posicion:  detectCol(keys, [/posicion/i]) || keys[4],
+    nivel:     detectCol(keys, [/^nivel$/i]) || keys[5],
+    ubicacion: detectCol(keys, [/ubicacion/i]) || keys[6],
+  };
+}
+
+// =============================================
+// COLUMNAS — OCUPABILIDAD
+// =============================================
+function getOcupabilidadCols(keys) {
+  const dias = {};
+  for (let d = 1; d <= 31; d++) {
+    dias[d] = keys.find(k => k.trim() === String(d)) || null;
+  }
+  return {
+    mes:       detectCol(keys, [/^mes$/i]) || keys[0],
+    local:     detectCol(keys, [/^local$/i]) || keys[1],
+    ubicacion: detectCol(keys, [/ubicaci/i]) || keys[2],
+    nave:      detectCol(keys, [/^nave$/i]) || keys[3],
+    cliente:   detectCol(keys, [/cliente/i]) || keys[4],
+    dias:      dias,
+    max:       detectCol(keys, [/^max$/i]),
+    min:       detectCol(keys, [/^min$/i]),
+    prom:      detectCol(keys, [/^prom/i]),
+    capacidad: detectCol(keys, [/capacidad\s*contratada/i]),
+    maxVsCap:  detectCol(keys, [/vs.*capac/i]),
+    ejecutivo: detectCol(keys, [/ejecutivo/i]),
+  };
+}
+
+// =============================================
+// CALCULAR DIAS HASTA VENCIMIENTO
+// =============================================
+function daysToExpiry(str) {
+  if (!str || str === '0') return null; // Ignora ceros o celdas vacías
+  const s = String(str).trim();
+  let d;
+
+  // NUEVO: Soporte para formato YYYYMMDD (como 20230428)
+  if (/^\d{8}$/.test(s)) {
+    const yyyy = s.substring(0, 4);
+    const mm = s.substring(4, 6);
+    const dd = s.substring(6, 8);
+    d = new Date(parseInt(yyyy), parseInt(mm) - 1, parseInt(dd));
+  } 
+  // Formatos anteriores (dd/mm/yy o dd/mm/yyyy)
+  else if (/^\d{2}\/\d{2}\/\d{2}$/.test(s)) {
+    const [dd, mm, yy] = s.split('/');
+    d = new Date(2000 + parseInt(yy), parseInt(mm) - 1, parseInt(dd));
+  } else if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) {
+    const [dd, mm, yyyy] = s.split('/');
+    d = new Date(parseInt(yyyy), parseInt(mm) - 1, parseInt(dd));
+  } else {
+    d = new Date(s);
+  }
+
+  if (!d || isNaN(d.getTime())) return null;
+  
+  const today = new Date(); 
+  today.setHours(0, 0, 0, 0);
+  // Calcula la diferencia en días
+  return Math.floor((d - today) / 86400000);
+}
+
+function statusBadge(days) {
+  if (days === null) return '<span style="color:#707978;font-size:11px;">—</span>';
+  if (days < 0)   return '<span class="badge-error">VENCIDO</span>';
+  if (days === 0) return '<span class="badge-error">HOY</span>';
+  if (days <= 60) return '<span class="badge-error">⚠ ' + days + 'd</span>';
+  if (days <= 90) return '<span class="badge-warn">⚡ ' + days + 'd</span>';
+  return '<span class="badge-ok">OK</span>';
+}
+
+// =============================================
+// CARGAR SALDO
+// =============================================
+async function loadSaldo(forceRefresh = true) {
+  const btn = document.getElementById('btn-saldo');
+  btn.innerHTML = '<span class="material-symbols-outlined spin text-[16px]">sync</span> Cargando...';
+  document.getElementById('tbody-saldo').innerHTML = '<tr class="loading-row"><td colspan="8"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Conectando con Google Sheets...</td></tr>';
+  document.getElementById('tbody-alertas').innerHTML = '<tr class="loading-row"><td colspan="8"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Cargando alertas...</td></tr>';
+
+  try {
+    const text = await fetchCSV(URL_SALDO, forceRefresh);
+    const { headers, rows } = parseCSV(text);
+    invalidarCachesCols();
+    dataSaldo = toObjects(headers, rows);
+    rebuildSaldoSearchIndex();
+    refrescarVistaSaldo();
+    refrescarVistaAlertas();
+    updateKPIsAndDonut(dataSaldo);
+    updateOcupabilidadWidget(); // ahora depende solo de Saldo
+    if (dataArticulos.length) refrescarVistaArticulos(); // recalcula Estado Cod. con el saldo nuevo
+    if (dataAnaqueles.length) refrescarVistaAnaqueles();  // recalcula Estatus y KPIs con el saldo nuevo
+    const t = ts();
+    document.getElementById('last-update-saldo').textContent = t;
+    document.getElementById('last-update-alertas').textContent = t;
+    document.getElementById('last-update-global').textContent = t;
+  } catch(e) {
+    const msg = '<tr class="error-row"><td colspan="8">Error al cargar: ' + e.message + '. Verifica que el sheet sea publico.</td></tr>';
+    document.getElementById('tbody-saldo').innerHTML = msg;
+    document.getElementById('tbody-alertas').innerHTML = '<tr class="error-row"><td colspan="8">Error al cargar alertas</td></tr>';
+  }
+  btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar';
+}
+
+// =============================================
+// DESCARGAR PLANTILLA (cabeceras B:J reales del Sheet + datos actuales)
+// =============================================
+function descargarPlantillaSaldo() {
+  if (!dataSaldo.length) {
+    alert('Aún no se han cargado datos de Saldo. Presiona "Actualizar" primero (se usan como base para armar la plantilla con las cabeceras correctas).');
+    return;
+  }
+
+  // Las cabeceras vienen del CSV en el mismo orden que las columnas del Sheet:
+  // headers[0] = A (ID SALDO), headers[1..9] = B..J, headers[10] = K (ESTATUS), etc.
+  const headers = Object.keys(dataSaldo[0]);
+  if (headers.length < 10) {
+    alert('No se pudo determinar la estructura de columnas del Sheet (se esperaban al menos 10 columnas).');
+    return;
+  }
+  const templateHeaders = headers.slice(1, 10); // B..J -> 9 columnas
+
+  const aoa = [templateHeaders];
+  dataSaldo.forEach(row => {
+    aoa.push(templateHeaders.map(h => row[h] || ''));
+  });
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Plantilla Saldo');
+  const fecha = new Date().toISOString().slice(0, 10);
+  XLSX.writeFile(wb, `plantilla_saldo_${fecha}.xlsx`);
+}
+
+// =============================================
+// CARGAR PLANTILLA -> SOBRE-ESCRIBE "0. SALDO" EN EL SHEET
+// =============================================
+async function cargarPlantillaSaldo(event) {
+  const file = event.target.files[0];
+  event.target.value = ''; // permite volver a elegir el mismo archivo despues
+  if (!file) return;
+
+  if (!APPS_SCRIPT_URL) {
+    alert('Falta configurar APPS_SCRIPT_URL en el código (constante al inicio del script). Revisa las instrucciones de Code.gs.');
+    return;
+  }
+
+  const btn = document.getElementById('btn-plantilla-saldo');
+  const btnOriginal = btn.innerHTML;
+
+  try {
+    // Leer archivo (xlsx, xls o csv) con SheetJS
+    const buffer = await file.arrayBuffer();
+    const wb = XLSX.read(buffer, { type: 'array' });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false });
+
+    if (!aoa.length) { alert('El archivo está vacío.'); return; }
+
+    const headers = aoa[0].map(h => String(h || '').trim());
+    const rows = aoa.slice(1).filter(r => r.some(v => String(v || '').trim() !== ''));
+
+    if (!rows.length) { alert('La plantilla no tiene filas de datos (solo cabeceras).'); return; }
+
+    const confirmMsg = `Vas a SOBRE-ESCRIBIR la pestaña "0. SALDO" con ${rows.length} fila(s).\n\n` +
+      `Esto reemplaza toda la información actual de esa hoja (columnas A-K se regeneran, columnas L-U se limpian).\n\n` +
+      `¿Confirmas que deseas continuar?`;
+    if (!confirm(confirmMsg)) return;
+
+    btn.innerHTML = '<span class="material-symbols-outlined spin text-[16px]">sync</span> Subiendo...';
+    btn.style.pointerEvents = 'none';
+
+    const resp = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita preflight CORS
+      body: JSON.stringify({ token: UPLOAD_TOKEN, headers, rows })
+    });
+
+    const result = await resp.json();
+
+    if (!result.ok) {
+      alert('No se pudo cargar la plantilla:\n' + (result.error || 'Error desconocido'));
+      return;
+    }
+
+    alert(`Listo. Se escribieron ${result.filas} fila(s) en "0. SALDO".\n\n` +
+      `Nota: el Sheet publicado (CSV) puede tardar 1-2 minutos en reflejar el cambio. ` +
+      `Presiona "Actualizar" en unos momentos si aún ves datos viejos.`);
+
+    setTimeout(() => loadSaldo(true), 3000);
+
+  } catch (e) {
+    alert('Error al procesar/subir la plantilla: ' + e.message);
+  } finally {
+    btn.innerHTML = btnOriginal;
+    btn.style.pointerEvents = '';
+  }
+}
+function renderSaldo(data, replace = true) {
+  const tbody = document.getElementById('tbody-saldo');
+  if (!data.length) { 
+    tbody.innerHTML = '<tr class="loading-row"><td colspan="10">Sin saldo en inventario</td></tr>'; 
+    return; 
+  }
+  
+  const cols = getSaldoColsCached(Object.keys(data[0]));
+  const frag = document.createDocumentFragment();
+  
+  data.forEach(row => {
+    const days = daysToExpiry(row[cols.expira]);
+    const rowClass = days !== null && days < 0 ? 'font-medium' : days !== null && days <= ALERT_DAYS ? 'font-medium' : '';
+    const tr = document.createElement('tr');
+    tr.className = 'transition-colors ' + rowClass; tr.style.color = days !== null && days < 0 ? '#DC2626' : days !== null && days <= ALERT_DAYS ? '#B45309' : '#1A1A1A';
+    tr.innerHTML =
+        '<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;"><input type="checkbox" class="row-check w-4 h-4 accent-blue-600 cursor-pointer"></td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.codigo]||'—') + '</td>'
+      + '<td class="px-3 py-3 " style="border:1px solid #E5E5E5;">' + (row[cols.desc]||'—') + '</td>'
+      + eanCellHtml(row[cols.codigo])
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.whs]||'—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.ubic]||'—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.lote_bpcs]||'—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.lote_fisico]||'—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.expira]||'—') + '</td>'
+      + '<td class="px-3 py-3 text-right font-label-data font-bold " style="border:1px solid #E5E5E5;">' + (row[cols.cantidad]||'0') + '</td>'
+      + '<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;">' + statusBadge(days) + '</td>';
+    frag.appendChild(tr);
+  });
+  if (replace) tbody.innerHTML = '';
+  tbody.appendChild(frag);
+}
+
+// =============================================
+// RENDER ALERTAS (fragment rendering, cached cols)
+// =============================================
+function renderAlertas(data) {
+  const tbody = document.getElementById('tbody-alertas');
+  
+  if (!data.length) { 
+    tbody.innerHTML = '<tr class="loading-row"><td colspan="8">Sin alertas criticas</td></tr>'; 
+    return; 
+  }
+  
+  const cols = getSaldoColsCached(Object.keys(data[0]));
+
+  const alertas = data
+    .map(row => ({ row, days: daysToExpiry(row[cols.expira]) }))
+    .filter(x => {
+      const esCritico = (x.days !== null && x.days <= ALERT_DAYS);
+      const valorWhs = (x.row[cols.whs] || '').toUpperCase();
+      const esExcluida = valorWhs.includes('LF') || valorWhs.includes('OB');
+      return esCritico && !esExcluida;
+    })
+    .sort((a, b) => a.days - b.days);
+
+  // Actualizar KPI y badge superior
+  document.getElementById('kpi-alertas').textContent = alertas.length.toLocaleString();
+  document.getElementById('alert-badge').classList.toggle('hidden', alertas.length === 0);
+
+  if (!alertas.length) {
+    tbody.innerHTML = '<tr class="loading-row"><td colspan="9" style="color:#16A34A">✓ Sin alertas críticas</td></tr>';
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  alertas.forEach(({ row, days }) => {
+    const rowClass = '';
+    const diasLabel = days < 0 ? 'VENCIDO (' + Math.abs(days) + 'd)' : days === 0 ? 'HOY' : days + ' dias';
+    const badge = days <= 0 ? '<span class="badge-error">VENCIDO</span>' : days <= 60 ? '<span class="badge-error">CRITICO</span>' : '<span class="badge-warn">PROXIMO</span>';
+    const tr = document.createElement('tr');
+    tr.className = 'transition-colors ' + rowClass; tr.style.color = days !== null && days < 0 ? '#DC2626' : days !== null && days <= ALERT_DAYS ? '#B45309' : '#1A1A1A';
+    tr.innerHTML =
+        '<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;"><input type="checkbox" class="row-check w-4 h-4 accent-blue-600 cursor-pointer"></td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.codigo]||'—') + '</td>'
+      + '<td class="px-3 py-3 " style="border:1px solid #E5E5E5;">' + (row[cols.desc]||'—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.lote_fisico]||'—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.whs]||'—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.ubic]||'—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.cantidad]||'0') + '</td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.expira]||'—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data font-bold " style="border:1px solid #E5E5E5;">' + diasLabel + '</td>'
+      + '<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;">' + badge + '</td>';
+    frag.appendChild(tr);
+  });
+  tbody.innerHTML = '';
+  tbody.appendChild(frag);
+}
+  
+// =============================================
+// CARGAR MOVIMIENTOS
+// =============================================
+async function loadMov(forceRefresh = true) {
+  const btn = document.getElementById('btn-mov');
+  btn.innerHTML = '<span class="material-symbols-outlined spin text-[16px]">sync</span> Cargando...';
+  document.getElementById('tbody-mov').innerHTML = '<tr class="loading-row"><td colspan="9"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Conectando con Google Sheets...</td></tr>';
+
+  try {
+    const text = await fetchCSV(URL_MOV, forceRefresh);
+    const { headers, rows } = parseCSV(text);
+    dataMov = toObjects(headers, rows);
+    if (dataMov.length) aplicarOverridesTrasladado(dataMov, getMovColsCached(Object.keys(dataMov[0])));
+    buildSearchIndex('mov', dataMov);
+    refrescarVistaMov();
+    document.getElementById('last-update-mov').textContent = ts();
+  } catch(e) {
+    document.getElementById('tbody-mov').innerHTML = '<tr class="error-row"><td colspan="9">Error al cargar movimientos: ' + e.message + '</td></tr>';
+  }
+  btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar';
+}
+
+// =============================================
+// RENDER MOVIMIENTOS (fragment rendering, cached cols)
+// =============================================
+function renderMov(data, replace = true) {
+  const tbody = document.getElementById('tbody-mov');
+  if (!data.length) { tbody.innerHTML = '<tr class="loading-row"><td colspan="9">Sin movimientos registrados</td></tr>'; return; }
+  
+  const cols = getMovColsCached(Object.keys(data[0]));
+  const frag = document.createDocumentFragment();
+  
+  data.forEach(row => {
+    const destino = row[cols.destino] || '';
+    const cantidad= row[cols.cantidad] || '';
+    const esTrasladado = String(row[cols.comentario] || '').trim().toLowerCase() === 'trasladado';
+    const estadoBadge = esTrasladado
+      ? '<span class="badge-ok">TRASLADADO</span>'
+      : '<span class="badge-warn">PENDIENTE</span>';
+    const tr = document.createElement('tr');
+    tr.className = 'transition-colors';
+    tr.dataset.id = row[cols.id] || '';
+    tr.innerHTML =
+        `<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;"><input type="checkbox" class="row-check w-4 h-4 accent-blue-600 cursor-pointer"></td>`
+      + `<td class="px-3 py-3 font-label-data whitespace-nowrap " style="border:1px solid #E5E5E5;">${row[cols.fecha]||'—'}</td>`
+      + `<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">${row[cols.codigo]||'—'}</td>`
+      + `<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">${row[cols.bpcs]||'—'}</td>`
+      + `<td class="px-3 py-3 " style="border:1px solid #E5E5E5;">${row[cols.origen]||'—'}</td>`
+      + `<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">${destino||'—'}</td>`
+      + `<td class="px-3 py-3 text-right font-label-data font-bold " style="border:1px solid #E5E5E5;">${cantidad||'0'}</td>`
+      + `<td class="px-3 py-3 " style="border:1px solid #E5E5E5;">${row[cols.usuario]||'—'}</td>`
+      + `<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;">${estadoBadge}</td>`;
+    frag.appendChild(tr);
+  });
+  if (replace) tbody.innerHTML = '';
+  tbody.appendChild(frag);
+}
+
+// =============================================
+// KPIs + DONUT — un solo loop sobre los datos (fix #6 consolidacion de procesos)
+// =============================================
+function updateKPIsAndDonut(data) {
+  if (!data.length) return;
+  const cols = getSaldoColsCached(Object.keys(data[0]));
+  
+  let total = 0, vencidos = 0;
+  let vig = 0, prox = 0, venc = 0;
+
+  data.forEach(row => {
+    let rawQty = (row[cols.cantidad] || '0').toString().trim();
+    let cleanQty = rawQty.replace(/[^\d.,]/g, '');
+    if (cleanQty.includes(',') && cleanQty.includes('.')) {
+      cleanQty = cleanQty.replace(/\./g, '').replace(',', '.');
+    } else if (cleanQty.includes(',')) {
+      cleanQty = cleanQty.replace(',', '.');
+    } else {
+      cleanQty = cleanQty.replace(/\./g, '');
+    }
+    let qty = parseFloat(cleanQty) || 0;
+    total += qty;
+
+    const d = daysToExpiry(row[cols.expira]);
+    if (d !== null && d < 0) { vencidos += qty; venc += Math.abs(qty); }
+    else if (d !== null && d <= ALERT_DAYS) { prox += qty; }
+    else { vig += qty; }
+  });
+
+  // KPIs
+  document.getElementById('kpi-total').textContent      = Math.round(total).toLocaleString('es-PE');
+  document.getElementById('kpi-disponible').textContent = Math.round(total - vencidos).toLocaleString('es-PE');
+  document.getElementById('kpi-bajas').textContent      = Math.round(vencidos).toLocaleString('es-PE');
+
+  // Donut
+  const totalD = (vig + prox + venc) || 1;
+  const pct    = Math.round((vig / totalD) * 100);
+  document.getElementById('donut-pct').textContent        = pct + '%';
+  document.getElementById('legend-vigentes').textContent  = vig.toLocaleString();
+  document.getElementById('legend-cercanos').textContent  = prox.toLocaleString();
+  document.getElementById('legend-vencidos').textContent  = venc.toLocaleString();
+
+  const canvas = document.getElementById('donut-chart');
+  const ctx    = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 144, 144);
+  const segs = [
+    { v: vig, c: '#FFD100' },
+    { v: prox, c: '#00EBFF' },
+    { v: venc, c: '#FF4C4C' }
+  ];
+  let start = -Math.PI / 2;
+  segs.forEach(s => {
+    const sweep = (s.v / totalD) * 2 * Math.PI;
+    if (sweep <= 0) return;
+    ctx.beginPath(); ctx.moveTo(72, 72);
+    ctx.arc(72, 72, 58, start, start + sweep);
+    ctx.closePath(); ctx.fillStyle = s.c; ctx.fill();
+    start += sweep;
+  });
+  ctx.beginPath(); ctx.arc(72, 72, 40, 0, 2 * Math.PI);
+  ctx.fillStyle = '#FFFFFF'; ctx.fill();
+}
+
+// Mantener compatibilidad con llamadas individuales
+function updateKPIs(data)  { /* delegado a updateKPIsAndDonut */ }
+function updateDonut(data) { /* delegado a updateKPIsAndDonut */ }
+
+
+// =============================================
+// CONSULTA RÁPIDA DE LOTE
+// =============================================
+function buscarLote() {
+  const q = document.getElementById('lote-query').value.trim().toLowerCase();
+  const msg      = document.getElementById('lote-msg');
+  const header   = document.getElementById('lote-header');
+  const tabla    = document.getElementById('lote-tabla');
+
+  // Reset
+  header.classList.add('hidden');
+  tabla.classList.add('hidden');
+  msg.classList.add('hidden');
+  msg.textContent = '';
+
+  if (!q) return;
+
+  if (!dataSaldo.length) {
+    msg.textContent = 'Los datos aún no han cargado. Presiona Actualizar.';
+    msg.classList.remove('hidden');
+    return;
+  }
+
+  const cols = getSaldoCols(Object.keys(dataSaldo[0]));
+
+  // Buscar coincidencias exactas por Lote BPCS
+  const matches = dataSaldo.filter(r =>
+    String(r[cols.lote_bpcs] || '').toLowerCase() === q
+  );
+
+  // Si no hay exacta, buscar parcial
+  const results = matches.length
+    ? matches
+    : dataSaldo.filter(r => String(r[cols.lote_bpcs] || '').toLowerCase().includes(q));
+
+  if (!results.length) {
+    msg.textContent = 'No se encontró ningún lote con ese valor.';
+    msg.classList.remove('hidden');
+    return;
+  }
+
+  // Todos los resultados comparten lote físico y expiración (son del mismo BPCS)
+  const first = results[0];
+  const days  = daysToExpiry(first[cols.expira]);
+
+  // Encabezado
+  document.getElementById('lote-desc-val').textContent   = first[cols.desc]        || '—';
+  document.getElementById('lote-fisico-val').textContent = first[cols.lote_fisico]  || '—';
+
+  const expEl = document.getElementById('lote-expira-val');
+  expEl.textContent = first[cols.expira] || '—';
+  expEl.className = 'font-label-data text-[13px] font-bold ' +
+    (days !== null && days <= 30 ? 'text-red-600' : '');
+
+  document.getElementById('lote-estado-val').innerHTML = statusBadge(days);
+  header.classList.remove('hidden');
+
+  // Tabla de ubicaciones
+  let totalCant = 0;
+  let tbodyHtml = '';
+
+  results.forEach(r => {
+    let rawQty = String(r[cols.cantidad] || '0').replace(/[^\d.,]/g, '');
+    if (rawQty.includes(',') && rawQty.includes('.')) rawQty = rawQty.replace(/\./g,'').replace(',','.');
+    else if (rawQty.includes(',')) rawQty = rawQty.replace(',','.');
+    else rawQty = rawQty.replace(/\./g,'');
+    const qty = parseFloat(rawQty) || 0;
+    totalCant += qty;
+
+    tbodyHtml += '<tr style="border-bottom:1px solid #E5E5E5;">'
+      + '<td class="px-2 py-1.5 font-label-data">' + (r[cols.ubic] || '—') + '</td>'
+      + '<td class="px-2 py-1.5 font-label-data" style="color:#666;">' + (r[cols.whs] || '—') + '</td>'
+      + '<td class="px-2 py-1.5 font-label-data font-bold text-right">' + Math.round(qty).toLocaleString('es-PE') + '</td>'
+      + '</tr>';
+  });
+
+  document.getElementById('lote-tbody').innerHTML = tbodyHtml;
+  document.getElementById('lote-count').textContent = results.length;
+  document.getElementById('lote-total').textContent = Math.round(totalCant).toLocaleString('es-PE');
+  tabla.classList.remove('hidden');
+
+  if (!matches.length) {
+    msg.textContent = 'Búsqueda parcial: ' + results.length + ' resultado(s).';
+    msg.classList.remove('hidden');
+  }
+}
+
+
+function filterSaldo() {
+  if (!dataSaldo.length) { alert('Los datos aun no han cargado. Presiona Actualizar primero.'); return; }
+  const q      = document.getElementById('search-saldo').value.toLowerCase().trim();
+  const whs    = document.getElementById('filter-whs-saldo').value.toLowerCase().trim();
+  const codigoRaw = document.getElementById('filter-codigo-saldo').value.toLowerCase().trim();
+  const lote   = document.getElementById('filter-lote-saldo').value.toLowerCase().trim();
+  const eanRaw = document.getElementById('filter-ean-saldo').value.toLowerCase().trim();
+
+  // Soporte multi-código: separar por coma y limpiar espacios
+  const codigos = codigoRaw ? codigoRaw.split(',').map(c => c.trim()).filter(Boolean) : [];
+  // Soporte multi-EAN: separar por coma o espacio (sirve para pistolear varios)
+  const eans = eanRaw ? eanRaw.split(/[,\s]+/).map(e => e.trim()).filter(Boolean) : [];
+
+  if (!q && !whs && !codigos.length && !lote && !eans.length) { renderVirtual('saldo', dataSaldo, renderSaldo); return; }
+
+  if (eans.length && !getEanMap()) {
+    alert('La Maestra de Artículos aún no ha cargado, así que no se puede filtrar por EAN. Espera unos segundos o presiona Actualizar en Artículos.');
+    return;
+  }
+
+  const cols = getSaldoColsCached(Object.keys(dataSaldo[0]));
+
+  const filtered = dataSaldo.filter((r, i) => {
+    const coincideTexto  = !q             || _searchIndex.saldo[i].includes(q);
+    const coincideWhs    = !whs           || String(r[cols.whs]         || '').toLowerCase().includes(whs);
+    const valorCodigo    = String(r[cols.codigo] || '').toLowerCase();
+    const coincideCodigo = !codigos.length || codigos.some(c => valorCodigo.includes(c));
+    const coincideLote   = !lote          || String(r[cols.lote_bpcs]   || '').toLowerCase().includes(lote)
+                                          || String(r[cols.lote_fisico] || '').toLowerCase().includes(lote);
+    let coincideEan = true;
+    if (eans.length) {
+      const inf = getEanInfo(r[cols.codigo]);
+      coincideEan = !!inf && eans.some(e => inf.ean13.includes(e) || inf.ean14.includes(e));
+    }
+    return coincideTexto && coincideWhs && coincideCodigo && coincideLote && coincideEan;
+  });
+
+  renderVirtual('saldo', filtered, renderSaldo);
+}
+
+function clearFilterSaldo() {
+  document.getElementById('search-saldo').value         = '';
+  document.getElementById('filter-whs-saldo').value     = '';
+  document.getElementById('filter-codigo-saldo').value  = '';
+  document.getElementById('filter-lote-saldo').value    = '';
+  document.getElementById('filter-ean-saldo').value     = '';
+  renderVirtual('saldo', dataSaldo, renderSaldo);
+}
+
+function filterMov() {
+  if (!dataMov.length) { alert('Los datos aun no han cargado. Presiona Actualizar primero.'); return; }
+  const q = document.getElementById('search-mov').value.toLowerCase().trim();
+  const fechaDesde = document.getElementById('fecha-desde').value;
+  const fechaHasta = document.getElementById('fecha-hasta').value;
+  const estadoSel  = document.getElementById('filter-comentario-mov').value; // '', 'pendiente', 'trasladado'
+
+  const cols = getMovColsCached(Object.keys(dataMov[0]));
+  const colFecha = cols.fecha;
+
+  // Usa índice para búsqueda de texto; aplica filtro de fecha solo a resultados que pasan texto
+  let filtered = dataMov.filter((r, i) => {
+    const coincideTexto = !q || _searchIndex.mov[i].includes(q);
+    let cumpleDesde = true, cumpleHasta = true;
+    if ((fechaDesde || fechaHasta) && colFecha) {
+      const fechaRaw = String(r[colFecha] || '').trim();
+      const partes = fechaRaw.split(' ')[0].split('/');
+      let fechaISO = '';
+      if (partes.length === 3 && partes[2].length === 4)
+        fechaISO = `${partes[2]}-${partes[1].padStart(2,'0')}-${partes[0].padStart(2,'0')}`;
+      else if (partes.length === 3 && partes[2].length === 2)
+        fechaISO = `20${partes[2]}-${partes[1].padStart(2,'0')}-${partes[0].padStart(2,'0')}`;
+      cumpleDesde = !fechaDesde || fechaISO >= fechaDesde;
+      cumpleHasta = !fechaHasta || fechaISO <= fechaHasta;
+    }
+    const comentarioVal = String(r[cols.comentario] || '').trim().toLowerCase();
+    const esTrasladado   = comentarioVal === 'trasladado';
+    const cumpleEstado = !estadoSel
+      || (estadoSel === 'trasladado' && esTrasladado)
+      || (estadoSel === 'pendiente'  && !esTrasladado);
+    return coincideTexto && cumpleDesde && cumpleHasta && cumpleEstado;
+  });
+
+  renderVirtual('mov', filtered, renderMov);
+}
+
+function clearFilterMov() {
+  document.getElementById('search-mov').value = '';
+  document.getElementById('fecha-desde').value = '';
+  document.getElementById('fecha-hasta').value = '';
+  document.getElementById('filter-comentario-mov').value = '';
+  renderVirtual('mov', dataMov, renderMov);
+}
+
+function filterAlertas() {
+  if (!dataSaldo.length) { alert('Los datos aun no han cargado. Presiona Actualizar primero.'); return; }
+  const q   = document.getElementById('search-alertas').value.toLowerCase().trim();
+  const whs = document.getElementById('filter-whs-alertas').value.toLowerCase().trim();
+
+  if (!q && !whs) { renderAlertas(dataSaldo); return; }
+
+  const cols = getSaldoColsCached(Object.keys(dataSaldo[0]));
+  renderAlertas(dataSaldo.filter((r, i) => {
+    const coincideTexto = !q  || _searchIndex.saldo[i].includes(q);
+    const coincideWhs   = !whs || String(r[cols.whs] || '').toLowerCase().includes(whs);
+    return coincideTexto && coincideWhs;
+  }));
+}
+
+function clearFilterAlertas() {
+  document.getElementById('search-alertas').value = '';
+  document.getElementById('filter-whs-alertas').value = '';
+  renderAlertas(dataSaldo);
+}
+// =============================================
+// DEBOUNCE — evita render en cada tecla
+// =============================================
+function debounce(fn, ms) {
+  let t;
+  return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+}
+const debouncedFilterSaldo = debounce(filterSaldo, 250);
+const debouncedFilterMov   = debounce(filterMov, 250);
+
+const debouncedFilterAlertas = debounce(filterAlertas, 250);
+const debouncedFilterBajas   = debounce(filterBajas, 250);
+const debouncedFilterArticulos = debounce(filterArticulos, 250);
+const debouncedFilterAnaqueles  = debounce(filterAnaqueles, 250);
+
+// =============================================
+// BUSQUEDA GLOBAL
+// =============================================
+const debouncedGlobalSearch = debounce(function(q) {
+  if (!q) {
+    renderVirtual('saldo', dataSaldo, renderSaldo);
+    renderVirtual('mov', dataMov, renderMov);
+    renderAlertas(dataSaldo);
+    return;
+  }
+  const ql = q.toLowerCase();
+  const filtSaldo = dataSaldo.filter((_, i) => _searchIndex.saldo[i] && _searchIndex.saldo[i].includes(ql));
+  const filtMov   = dataMov.filter((_, i)   => _searchIndex.mov[i]   && _searchIndex.mov[i].includes(ql));
+  renderVirtual('saldo', filtSaldo, renderSaldo);
+  renderVirtual('mov',   filtMov,   renderMov);
+  renderAlertas(filtSaldo);
+}, 300);
+
+document.getElementById('global-search').addEventListener('input', function() {
+  debouncedGlobalSearch(this.value);
+});
+
+// =============================================
+// VIRTUAL SCROLL — renderiza solo filas visibles (~200 activas)
+// =============================================
+const VIRTUAL_PAGE_SIZE = 200;
+let _vsOffset = { saldo: 0, mov: 0, bajas: 0 };
+let _vsData   = { saldo: [], mov: [], bajas: [] };
+
+function renderVirtual(type, data, renderFn) {
+  _vsData[type]   = data;
+  _vsOffset[type] = 0;
+  renderFn(data.slice(0, VIRTUAL_PAGE_SIZE), true);
+  const container = document.getElementById(
+    type === 'saldo' ? 'saldo-scroll-inner' :
+    type === 'mov'   ? 'mov-scroll-inner'   : 'bajas-scroll-inner'
+  );
+  if (container) {
+    container.onscroll = null;
+    container.onscroll = () => {
+      if (container.scrollTop + container.clientHeight >= container.scrollHeight - 100) {
+        _vsOffset[type] += VIRTUAL_PAGE_SIZE;
+        const next = _vsData[type].slice(_vsOffset[type], _vsOffset[type] + VIRTUAL_PAGE_SIZE);
+        if (next.length) renderFn(next, false);
+      }
+    };
+  }
+}
+
+// =============================================
+// CACHE DE COLUMNAS (evita Object.keys + getSaldoCols repetido)
+// =============================================
+let _saldoColsCache = null;
+let _movColsCache   = null;
+let _bajasColsCache = null;
+let _articulosColsCache = null;
+let _anaquelesColsCache  = null;
+let _ocupabilidadColsCache = null;
+
+function getSaldoColsCached(keys) {
+  if (!_saldoColsCache) _saldoColsCache = getSaldoCols(keys);
+  return _saldoColsCache;
+}
+function getMovColsCached(keys) {
+  if (!_movColsCache) _movColsCache = getMovCols(keys);
+  return _movColsCache;
+}
+function getBajasColsCached(keys) {
+  if (!_bajasColsCache) _bajasColsCache = getBajasCols(keys);
+  return _bajasColsCache;
+}
+function getArticulosColsCached(keys) {
+  if (!_articulosColsCache) _articulosColsCache = getArticulosCols(keys);
+  return _articulosColsCache;
+}
+function getAnaquelesColsCached(keys) {
+  if (!_anaquelesColsCache) _anaquelesColsCache = getAnaquelesCols(keys);
+  return _anaquelesColsCache;
+}
+function getOcupabilidadColsCached(keys) {
+  if (!_ocupabilidadColsCache) _ocupabilidadColsCache = getOcupabilidadCols(keys);
+  return _ocupabilidadColsCache;
+}
+
+// INVALIDAR cache al recargar datos
+function invalidarCachesCols() {
+  _saldoColsCache = null;
+  _movColsCache   = null;
+  _bajasColsCache = null;
+  _articulosColsCache = null;
+  _anaquelesColsCache  = null;
+  _ocupabilidadColsCache = null;
+  _saldoCodigosSet = null;
+  _saldoUbicacionesSet = null;
+}
+
+// =============================================
+// INDICE DE BUSQUEDA — evita Object.values() en cada tecla
+// =============================================
+let _searchIndex = { saldo: [], mov: [], bajas: [], articulos: [], anaqueles: [] };
+
+function buildSearchIndex(type, data) {
+  _searchIndex[type] = data.map(row => Object.values(row).join('\u0000').toLowerCase());
+}
+
+function searchWithIndex(type, q) {
+  return _searchIndex[type].map((str, i) => str.includes(q) ? _vsData[type][i] || null : null).filter(Boolean);
+}
+
+
+function toggleAllCheck(tbodyId, checked) {
+  document.querySelectorAll('#' + tbodyId + ' .row-check').forEach(chk => chk.checked = checked);
+}
+
+// Obtener filas seleccionadas o todas las visibles de un tbody
+function getRowsForExport(tbodyId) {
+  const allRows = Array.from(document.querySelectorAll('#' + tbodyId + ' tr')).filter(tr =>
+    !tr.classList.contains('loading-row') && !tr.classList.contains('error-row')
+  );
+  const selected = allRows.filter(tr => tr.querySelector('.row-check')?.checked);
+  return selected.length > 0 ? selected : allRows;
+}
+
+// =============================================
+// EXPORTAR XLSX
+// =============================================
+function exportCSV(type) {
+  let data, filename, sheetName;
+
+  if (type === 'saldo') {
+    // Exportar desde _vsData.saldo para incluir TODOS los registros filtrados,
+    // no solo los visibles en pantalla (virtual scroll)
+    const checkedRows = Array.from(document.querySelectorAll('#tbody-saldo .row-check:checked'));
+    let source;
+    if (checkedRows.length > 0) {
+      // Si hay checkboxes seleccionados, exportar solo esos (leídos del DOM)
+      source = checkedRows.map(chk => {
+        const tds = chk.closest('tr').querySelectorAll('td');
+        const eanDivs = tds[3]?.querySelectorAll('div') || [];
+        return { CODIGO: tds[1]?.innerText, DESCRIPCION: tds[2]?.innerText,
+                 EAN13: eanDivs[0]?.innerText || '', EAN14: eanDivs[1]?.innerText || '',
+                 WHS: tds[4]?.innerText,
+                 UBICACION: tds[5]?.innerText, LOTE_BPCS: tds[6]?.innerText, LOTE_FISICO: tds[7]?.innerText,
+                 EXPIRA: tds[8]?.innerText, CANTIDAD: tds[9]?.innerText, ESTADO: tds[10]?.innerText };
+      });
+    } else {
+      // Sin selección: exportar todos los filtrados desde _vsData (completo)
+      const cols = getSaldoColsCached(Object.keys((_vsData.saldo[0] || dataSaldo[0] || {})));
+      source = (_vsData.saldo.length ? _vsData.saldo : dataSaldo).map(row => {
+        const days = daysToExpiry(row[cols.expira]);
+        const estado = days === null ? '—' : days < 0 ? 'VENCIDO' : days === 0 ? 'HOY' : days <= 60 ? 'CRITICO (' + days + 'd)' : days <= 90 ? 'PROXIMO (' + days + 'd)' : 'OK';
+        const inf = getEanInfo(row[cols.codigo]);
+        return { CODIGO: row[cols.codigo]||'—', DESCRIPCION: row[cols.desc]||'—',
+                 EAN13: inf ? inf.ean13 : '', EAN14: inf ? inf.ean14 : '', WHS: row[cols.whs]||'—',
+                 UBICACION: row[cols.ubic]||'—', LOTE_BPCS: row[cols.lote_bpcs]||'—', LOTE_FISICO: row[cols.lote_fisico]||'—',
+                 EXPIRA: row[cols.expira]||'—', CANTIDAD: row[cols.cantidad]||'0', ESTADO: estado };
+      });
+    }
+    data = source;
+    filename = 'saldo_inventario.xlsx';
+    sheetName = 'Saldo';
+  } else if (type === 'mov') {
+    const rows = getRowsForExport('tbody-mov');
+    data = rows.map(tr => {
+      const tds = tr.querySelectorAll('td');
+      return { FECHA: tds[1]?.innerText, CODIGO: tds[2]?.innerText, LOTE_BPCS: tds[3]?.innerText,
+               ORIGEN: tds[4]?.innerText, DESTINO: tds[5]?.innerText,
+               CANTIDAD: tds[6]?.innerText, USUARIO: tds[7]?.innerText };
+    });
+    filename = 'movimientos_filtrados.xlsx';
+    sheetName = 'Movimientos';
+  } else if (type === 'alertas') {
+    const rows = getRowsForExport('tbody-alertas');
+    data = rows.map(tr => {
+      const tds = tr.querySelectorAll('td');
+      return { CODIGO: tds[1]?.innerText, DESCRIPCION: tds[2]?.innerText, LOTE: tds[3]?.innerText,
+               WHS: tds[4]?.innerText, UBICACION: tds[5]?.innerText, CANTIDAD: tds[6]?.innerText,
+               FECHA_VENCE: tds[7]?.innerText, DIAS_RESTANTES: tds[8]?.innerText, ESTADO: tds[9]?.innerText };
+    });
+    filename = 'alertas_vencimiento.xlsx';
+    sheetName = 'Alertas';
+  } else if (type === 'bajas') {
+    const rows = getRowsForExport('tbody-bajas');
+    data = rows.map(tr => {
+      const tds = tr.querySelectorAll('td');
+      return { FECHA: tds[1]?.innerText, CODIGO: tds[2]?.innerText, DESCRIPCION: tds[3]?.innerText,
+               EAN13: tds[4]?.innerText, LOTE: tds[5]?.innerText, EXPIRA: tds[6]?.innerText,
+               CANTIDAD: tds[7]?.innerText, BODEGA: tds[8]?.innerText, UBIC_ORIGEN: tds[9]?.innerText,
+               UBIC_DESTINO: tds[10]?.innerText, ESTATUS: tds[11]?.innerText, USUARIO: tds[12]?.innerText };
+    });
+    filename = 'reporte_bajas.xlsx';
+    sheetName = 'Bajas';
+  } else if (type === 'articulos') {
+    const rows = getRowsForExport('tbody-articulos');
+    data = rows.map(tr => {
+      const tds = tr.querySelectorAll('td');
+      return { CODIGO: tds[1]?.innerText, CODIGO_BPCS: tds[2]?.innerText,
+               DESCRIPCION: tds[3]?.innerText, EAN13: tds[4]?.innerText, EAN14: tds[5]?.innerText,
+               ESTADO_COD: tds[6]?.innerText };
+    });
+    filename = 'maestra_articulos.xlsx';
+    sheetName = 'Articulos';
+  } else if (type === 'anaqueles') {
+    const rows = getRowsForExport('tbody-anaqueles');
+    data = rows.map(tr => {
+      const tds = tr.querySelectorAll('td');
+      return { TIPO: tds[1]?.innerText, BODEGA: tds[2]?.innerText,
+               RACK: tds[3]?.innerText, POSICION: tds[4]?.innerText, NIVEL: tds[5]?.innerText,
+               UBICACION: tds[6]?.innerText, ESTATUS: tds[7]?.innerText };
+    });
+    filename = 'maestra_anaqueles.xlsx';
+    sheetName = 'Anaqueles';
+  } else if (type === 'ocupabilidad') {
+    // Genérico: usa las cabeceras reales del thead (42 columnas: Mes..Ejecutivo)
+    const headerCells = Array.from(document.querySelectorAll('#thead-ocupabilidad th')).slice(1); // sin checkbox
+    const headerNames = headerCells.map(th => th.innerText.trim());
+    const rows = getRowsForExport('tbody-ocupabilidad');
+    data = rows.map(tr => {
+      const tds = Array.from(tr.querySelectorAll('td')).slice(1); // sin checkbox
+      const obj = {};
+      headerNames.forEach((h, i) => { obj[h || ('COL' + i)] = tds[i]?.innerText || ''; });
+      return obj;
+    });
+    filename = 'ocupabilidad.xlsx';
+    sheetName = 'Ocupabilidad';
+  }
+
+  if (!data || data.length === 0) { alert('No hay datos para exportar.'); return; }
+
+  const ws = XLSX.utils.json_to_sheet(data);
+  const cols = Object.keys(data[0]);
+  ws['!cols'] = cols.map(col => {
+    const maxLen = Math.max(col.length, ...data.map(r => String(r[col] || '').length));
+    return { wch: Math.min(maxLen + 2, 50) };
+  });
+  const range = XLSX.utils.decode_range(ws['!ref']);
+  for (let C = range.s.c; C <= range.e.c; C++) {
+    const cellAddr = XLSX.utils.encode_cell({ r: 0, c: C });
+    if (!ws[cellAddr]) continue;
+    ws[cellAddr].s = {
+      font:      { bold: true, color: { rgb: 'FFFFFF' } },
+      fill:      { fgColor: { rgb: '1A1A1A' } },
+      alignment: { horizontal: 'center', vertical: 'center' }
+    };
+  }
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  XLSX.writeFile(wb, filename);
+}
+
+// =============================================
+// EXPORTAR MOVIMIENTOS — FORMATO TRFMAS (columnas originales del Sheet)
+// =============================================
+function exportMovTRFMAS() {
+  if (!_vsData.mov.length && !dataMov.length) {
+    alert('No hay datos de movimientos para exportar. Presiona Actualizar primero.');
+    return;
+  }
+
+  // Columnas a excluir
+  const EXCLUIR    = ['ID', 'REGISTRO', 'COMENTARIO'];
+  // Columnas tipo TEXTO (aparece apóstrofe en barra de fórmulas, invisible en celda)
+  const TIPO_TEXTO = ['RBPRD', 'RBLOT', 'RFRLC', 'RTOLC', 'RRSNC', 'RCOM', 'RFRWH', 'RTOWH'];
+  // Columnas tipo NÚMERO
+  const TIPO_NUM   = ['RCCUS', 'RQTYT', 'RNDOC'];
+
+  const allVisibleRows = Array.from(document.querySelectorAll('#tbody-mov tr')).filter(tr =>
+    !tr.classList.contains('loading-row') && !tr.classList.contains('error-row')
+  );
+  const selectedRows = allVisibleRows.filter(tr => tr.querySelector('.row-check')?.checked);
+
+  let source;
+  if (selectedRows.length > 0) {
+    source = selectedRows.map(tr => {
+      const idx = allVisibleRows.indexOf(tr);
+      return _vsData.mov[idx] || null;
+    }).filter(Boolean);
+  } else {
+    source = _vsData.mov.length ? _vsData.mov : dataMov;
+  }
+
+  if (!source.length) { alert('No hay datos para exportar.'); return; }
+
+  // Filtrar cabeceras excluidas
+  const allHeaders = Object.keys(source[0]);
+  const headers    = allHeaders.filter(h => !EXCLUIR.includes(h.trim().toUpperCase()));
+
+  // Construir worksheet celda por celda para controlar tipo exacto
+  const ws = {};
+
+  // Fila de cabeceras
+  headers.forEach((h, C) => {
+    const addr = XLSX.utils.encode_cell({ r: 0, c: C });
+    ws[addr] = {
+      t: 's', v: h,
+      s: {
+        font:      { bold: true, color: { rgb: 'FFFFFF' } },
+        fill:      { fgColor: { rgb: '1A1A1A' } },
+        alignment: { horizontal: 'center', vertical: 'center' }
+      }
+    };
+  });
+
+  // Filas de datos
+  source.forEach((row, rowIdx) => {
+    headers.forEach((h, C) => {
+      const key  = h.trim().toUpperCase();
+      const raw  = String(row[h] || '').trim();
+      const addr = XLSX.utils.encode_cell({ r: rowIdx + 1, c: C });
+
+      if (TIPO_NUM.includes(key)) {
+        const num = parseFloat(raw.replace(/,/g, '')) || 0;
+        ws[addr] = { t: 'n', v: num };
+      } else {
+        // t:'s' = texto puro — Excel pone apóstrofe invisible en barra de fórmulas
+        ws[addr] = { t: 's', v: raw };
+      }
+    });
+  });
+
+  // Rango total
+  ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: source.length, c: headers.length - 1 } });
+
+  // Ancho de columnas automático
+  ws['!cols'] = headers.map(h => {
+    let maxLen = h.length;
+    source.forEach(row => { const len = String(row[h] || '').length; if (len > maxLen) maxLen = len; });
+    return { wch: Math.min(maxLen + 2, 50) };
+  });
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'TRFMAS');
+  XLSX.writeFile(wb, 'TRFMAS.xls');
+
+  // Si se exportó una selección puntual (no "todos"), marcamos esas filas como Trasladado
+  if (selectedRows.length > 0) {
+    const colsMov = getMovColsCached(Object.keys(source[0]));
+    const ids = source.map(row => row[colsMov.id]).filter(Boolean);
+    if (ids.length) marcarTrasladadoMov(ids);
+  }
+}
+
+// =============================================
+// MARCAR COMO "Trasladado" LA COLUMNA COMENTARIO EN EL SHEET
+// =============================================
+// El CSV publicado del Sheet tarda 1-2 min en reflejar cambios escritos vía
+// Apps Script. Mientras tanto, guardamos aquí los IDs recién marcados para
+// que un auto-refresco de por medio no los "regrese" a Pendiente en pantalla.
+const _trasladadosOverride = {}; // id -> timestamp en que se marcó
+const OVERRIDE_TTL = 5 * 60 * 1000; // 5 minutos: tiempo de sobra para que el CSV se actualice
+
+function aplicarOverridesTrasladado(data, cols) {
+  const now = Date.now();
+  Object.keys(_trasladadosOverride).forEach(id => {
+    if (now - _trasladadosOverride[id] > OVERRIDE_TTL) delete _trasladadosOverride[id]; // ya caducó, el CSV ya debería traerlo bien
+  });
+  if (!Object.keys(_trasladadosOverride).length) return;
+  data.forEach(row => {
+    const id = String(row[cols.id]);
+    if (_trasladadosOverride[id] !== undefined) row[cols.comentario] = 'Trasladado';
+  });
+}
+
+async function marcarTrasladadoMov(ids) {
+  if (!APPS_SCRIPT_URL) {
+    console.warn('APPS_SCRIPT_URL no configurado: no se pudo marcar Trasladado en el Sheet.');
+    return;
+  }
+  try {
+    const resp = await fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita preflight CORS
+      body: JSON.stringify({ token: UPLOAD_TOKEN, action: 'marcarTrasladado', ids })
+    });
+    const result = await resp.json();
+    if (!result.ok) {
+      alert('El archivo TRFMAS se descargó, pero no se pudo marcar "Trasladado" en el Sheet:\n' + (result.error || 'Error desconocido'));
+      return;
+    }
+  } catch (e) {
+    alert('El archivo TRFMAS se descargó, pero no se pudo conectar con el Sheet para marcar "Trasladado": ' + e.message);
+    return;
+  }
+
+  // Actualiza en memoria (dataMov y _vsData.mov) sin esperar al próximo refresco del CSV
+  const idSet = new Set(ids.map(String));
+  const colsMov = getMovColsCached(Object.keys(dataMov[0] || {}));
+  const now = Date.now();
+  [dataMov, _vsData.mov].forEach(arr => {
+    arr.forEach(row => {
+      if (idSet.has(String(row[colsMov.id]))) row[colsMov.comentario] = 'Trasladado';
+    });
+  });
+  idSet.forEach(id => { _trasladadosOverride[id] = now; });
+  buildSearchIndex('mov', dataMov);
+  refrescarVistaMov();
+}
+
+// Pre-indexar elementos por sección UNA sola vez (evita querySelectorAll repetido)
+const _secEls = {};
+function _initSecEls() {
+  document.querySelectorAll('[data-section]').forEach(el => {
+    el.getAttribute('data-section').trim().split(/\s+/).forEach(s => {
+      if (!_secEls[s]) _secEls[s] = [];
+      _secEls[s].push(el);
+    });
+  });
+}
+
+let _activeSection = null;
+
+function showSection(section) {
+  if (section === _activeSection) return;
+
+  // Construir índice la primera vez
+  if (!Object.keys(_secEls).length) _initSecEls();
+
+  const prev = _activeSection;
+  _activeSection = section;
+
+  // 1. body data-active (para los overrides CSS de grid)
+  document.body.setAttribute('data-active', section);
+
+  // 2. Nav links
+  document.querySelectorAll('nav a[data-nav]').forEach(l => {
+    const isActive = l.getAttribute('data-nav') === section;
+    l.style.color = isActive ? '#1A1A1A' : '#AAA';
+    l.classList.toggle('font-bold',               isActive);
+    l.classList.toggle('border-r-4',              isActive);
+    l.classList.toggle('border-blue-600',          isActive);
+    l.style.background = isActive ? '#FFD100' : '';
+    
+  });
+
+  // 3. Mostrar/ocultar: solo toca los elementos que realmente cambian
+  //    Oculta los del grupo anterior, muestra los del nuevo
+  const allSections = Object.keys(_secEls);
+  allSections.forEach(s => {
+    const show = s === section;
+    _secEls[s].forEach(el => {
+      el.style.display = show ? '' : 'none';
+    });
+  });
+  // Los elementos que aparecen en MÚLTIPLES secciones (ej: "dashboard saldo")
+  // deben quedar visibles si la sección activa es cualquiera de las suyas
+  document.querySelectorAll('[data-section*=" "]').forEach(el => {
+    const secs = el.getAttribute('data-section').trim().split(/\s+/);
+    el.style.display = secs.includes(section) ? '' : 'none';
+  });
+
+  // 4. Título
+  const titles = {
+    dashboard:  { h: 'Resumen de Saldo (Stock)',              p: 'Estado actual de stock y movimientos logisticos.' },
+    saldo:      { h: 'Saldo de Inventario',                   p: 'Consulta y filtra el stock actual por producto, lote o ubicacion.' },
+    movimiento: { h: 'Movimientos',                           p: 'Historial de movimientos logisticos registrados.' },
+    bajas:      { h: 'Reporte de Bajas',                      p: 'Productos dados de baja del inventario.' },
+    articulos:  { h: 'Maestra de Artículos',                   p: 'Catálogo maestro de artículos registrados en el sistema.' },
+    anaqueles:  { h: 'Maestra de Anaqueles',                   p: 'Catálogo de ubicaciones y anaqueles de almacén.' },
+  };
+  const t = titles[section] || titles.dashboard;
+  const h2 = document.querySelector('h2.font-headline-lg');
+  const p  = h2 && h2.nextElementSibling;
+  if (h2) h2.textContent = t.h;
+  if (p)  p.textContent  = t.p;
+}
+
+// Inicializar en dashboard
+showSection('dashboard');
+
+
+// =============================================
+// REPORTE DE BAJAS
+// =============================================
+async function loadBajas(forceRefresh = true) {
+  const btn = document.getElementById('btn-bajas');
+  btn.innerHTML = '<span class="material-symbols-outlined spin text-[16px]">sync</span> Cargando...';
+  document.getElementById('tbody-bajas').innerHTML = '<tr class="loading-row"><td colspan="12"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Conectando con Google Sheets...</td></tr>';
+
+  try {
+    const text = await fetchCSV(URL_BAJAS, forceRefresh);
+    const { headers, rows } = parseCSV(text);
+    dataBajas = toObjects(headers, rows);
+    buildSearchIndex('bajas', dataBajas);
+    refrescarVistaBajas();
+    document.getElementById('last-update-bajas').textContent = ts();
+  } catch(e) {
+    document.getElementById('tbody-bajas').innerHTML = '<tr class="error-row"><td colspan="12">Error al cargar: ' + e.message + '</td></tr>';
+  }
+  btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar';
+}
+
+function getBajasCols(keys) {
+  return {
+    fecha:    detectCol(keys, [/^fecha/i, /date/i])           || keys[0],
+    codigo:   detectCol(keys, [/^cod/i, /sku/i, /item/i])     || keys[1],
+    desc:     detectCol(keys, [/desc/i, /nombre/i, /produc/i])|| keys[2],
+    ean:      detectCol(keys, [/ean/i, /barcode/i, /upc/i])   || keys[3],
+    lote:     detectCol(keys, [/^lote$/i, /lote.fis/i])       || keys[4],
+    expira:   detectCol(keys, [/expir/i, /venc/i])            || keys[5],
+    cantidad: detectCol(keys, [/cant/i, /qty/i, /amount/i])   || keys[6],
+    bodega:   detectCol(keys, [/bodega/i, /whs/i])            || keys[7],
+    origen:   detectCol(keys, [/origen/i, /from/i])           || keys[8],
+    destino:  detectCol(keys, [/destino/i, /to\b/i])          || keys[9],
+    estatus:  detectCol(keys, [/estatus/i, /status/i, /estado/i]) || keys[10],
+    usuario:  detectCol(keys, [/usuario/i, /user/i])          || keys[11],
+  };
+}
+
+function renderBajas(data, replace = true) {
+  const tbody = document.getElementById('tbody-bajas');
+  if (!data.length) {
+    tbody.innerHTML = '<tr class="loading-row"><td colspan="12">Sin registros de bajas</td></tr>';
+    return;
+  }
+  const cols = getBajasColsCached(Object.keys(data[0]));
+  const frag = document.createDocumentFragment();
+  data.forEach(row => {
+    const days = daysToExpiry(row[cols.expira]);
+    const rowClass = '';
+    const tr = document.createElement('tr');
+    tr.className = 'transition-colors ' + rowClass; tr.style.color = days !== null && days < 0 ? '#DC2626' : days !== null && days <= ALERT_DAYS ? '#B45309' : '#1A1A1A';
+    tr.innerHTML =
+        '<td class="px-3 py-2 text-center " style="border:1px solid #E5E5E5;"><input type="checkbox" class="row-check w-4 h-4 accent-blue-600 cursor-pointer"></td>'
+      + '<td class="px-3 py-2 font-label-data whitespace-nowrap " style="border:1px solid #E5E5E5;">' + (row[cols.fecha]    || '—') + '</td>'
+      + '<td class="px-3 py-2 font-label-data " style="border:1px solid #E5E5E5;">'                   + (row[cols.codigo]   || '—') + '</td>'
+      + '<td class="px-3 py-2 " style="border:1px solid #E5E5E5;">'                                   + (row[cols.desc]     || '—') + '</td>'
+      + '<td class="px-3 py-2 font-label-data " style="border:1px solid #E5E5E5;">'                   + (row[cols.ean]      || '—') + '</td>'
+      + '<td class="px-3 py-2 font-label-data " style="border:1px solid #E5E5E5;">'                   + (row[cols.lote]     || '—') + '</td>'
+      + '<td class="px-3 py-2 font-label-data " style="border:1px solid #E5E5E5;">'                   + (row[cols.expira]   || '—') + '</td>'
+      + '<td class="px-3 py-2 font-label-data font-bold text-right " style="border:1px solid #E5E5E5;">' + (row[cols.cantidad] || '0') + '</td>'
+      + '<td class="px-3 py-2 font-label-data " style="border:1px solid #E5E5E5;">'                   + (row[cols.bodega]   || '—') + '</td>'
+      + '<td class="px-3 py-2 font-label-data " style="border:1px solid #E5E5E5;">'                   + (row[cols.origen]   || '—') + '</td>'
+      + '<td class="px-3 py-2 font-label-data " style="border:1px solid #E5E5E5;">'                   + (row[cols.destino]  || '—') + '</td>'
+      + '<td class="px-3 py-2 text-center " style="border:1px solid #E5E5E5;">'                       + (row[cols.estatus]  || '—') + '</td>'
+      + '<td class="px-3 py-2 " style="border:1px solid #E5E5E5;">'                                   + (row[cols.usuario]  || '—') + '</td>';
+    frag.appendChild(tr);
+  });
+  if (replace) tbody.innerHTML = '';
+  tbody.appendChild(frag);
+}
+
+function filterBajas() {
+  if (!dataBajas.length) { alert('Los datos aun no han cargado. Presiona Actualizar primero.'); return; }
+  const q          = document.getElementById('search-bajas').value.trim().toLowerCase();
+  const destino    = document.getElementById('filter-destino-bajas').value.trim().toLowerCase();
+  const fechaDesde = document.getElementById('bajas-desde').value;
+  const fechaHasta = document.getElementById('bajas-hasta').value;
+  const cols       = getBajasColsCached(Object.keys(dataBajas[0]));
+  const colFecha   = cols.fecha;
+
+  const filtered = dataBajas.filter((r, i) => {
+    const coincideTexto   = !q       || _searchIndex.bajas[i].includes(q);
+    const coincideDestino = !destino || String(r[cols.destino] || '').toLowerCase().includes(destino);
+    let cumpleDesde = true, cumpleHasta = true;
+    if ((fechaDesde || fechaHasta) && colFecha) {
+      const fechaRaw = String(r[colFecha] || '').trim();
+      const partes = fechaRaw.split(' ')[0].split('/');
+      let fechaISO = '';
+      if (partes.length === 3 && partes[2].length === 4)
+        fechaISO = `${partes[2]}-${partes[1].padStart(2,'0')}-${partes[0].padStart(2,'0')}`;
+      else if (partes.length === 3 && partes[2].length === 2)
+        fechaISO = `20${partes[2]}-${partes[1].padStart(2,'0')}-${partes[0].padStart(2,'0')}`;
+      cumpleDesde = !fechaDesde || fechaISO >= fechaDesde;
+      cumpleHasta = !fechaHasta || fechaISO <= fechaHasta;
+    }
+    return coincideTexto && coincideDestino && cumpleDesde && cumpleHasta;
+  });
+  renderVirtual('bajas', filtered, renderBajas);
+}
+
+function clearFilterBajas() {
+  document.getElementById('search-bajas').value         = '';
+  document.getElementById('filter-destino-bajas').value = '';
+  document.getElementById('bajas-desde').value          = '';
+  document.getElementById('bajas-hasta').value          = '';
+  renderVirtual('bajas', dataBajas, renderBajas);
+}
+
+// =============================================
+// MAESTRA DE ARTICULOS
+// =============================================
+async function loadArticulos(forceRefresh = true) {
+  const btn = document.getElementById('btn-articulos');
+  btn.innerHTML = '<span class="material-symbols-outlined spin text-[16px]">sync</span> Cargando...';
+  document.getElementById('tbody-articulos').innerHTML = '<tr class="loading-row"><td colspan="7"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Conectando con Google Sheets...</td></tr>';
+
+  if (!URL_ARTICULOS) {
+    document.getElementById('tbody-articulos').innerHTML = '<tr class="error-row"><td colspan="7">Falta configurar URL_ARTICULOS.</td></tr>';
+    btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar';
+    return;
+  }
+
+  try {
+    const text = await fetchCSV(URL_ARTICULOS, forceRefresh);
+    const { headers, rows } = parseCSV(text);
+    dataArticulos = toObjects(headers, rows);
+    buildSearchIndex('articulos', dataArticulos);
+    refrescarVistaArticulos();
+    refrescarSaldoConEan(); // pinta/actualiza la columna EAN y el filtro en Saldo
+    document.getElementById('last-update-articulos').textContent = ts();
+  } catch(e) {
+    document.getElementById('tbody-articulos').innerHTML = '<tr class="error-row"><td colspan="7">Error al cargar artículos: ' + e.message + '</td></tr>';
+  }
+  btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar';
+}
+
+function renderArticulos(data) {
+  const tbody = document.getElementById('tbody-articulos');
+  if (!data.length) { tbody.innerHTML = '<tr class="loading-row"><td colspan="7">Sin artículos registrados</td></tr>'; return; }
+
+  const cols = getArticulosColsCached(Object.keys(data[0]));
+  const codigosSaldo = getSaldoCodigosSet();
+  const frag = document.createDocumentFragment();
+
+  data.forEach(row => {
+    const codigoBpcs = row[cols.codigoBpcs] || '';
+    const activo = codigosSaldo && codigosSaldo.has(String(codigoBpcs).trim().toUpperCase());
+    const estadoBadge = !codigosSaldo
+      ? '<span style="color:#707978;font-size:11px;">—</span>'
+      : activo
+        ? '<span class="badge-ok">ACTIVO</span>'
+        : '<span class="badge-error">INACTIVO</span>';
+    const tr = document.createElement('tr');
+    tr.className = 'transition-colors';
+    tr.innerHTML =
+        '<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;"><input type="checkbox" class="row-check w-4 h-4 accent-blue-600 cursor-pointer"></td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.codigo]     || '—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (codigoBpcs            || '—') + '</td>'
+      + '<td class="px-3 py-3 " style="border:1px solid #E5E5E5;">'                 + (row[cols.desc]        || '—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.ean13]      || '—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.ean14]      || '—') + '</td>'
+      + '<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;">'     + estadoBadge + '</td>';
+    frag.appendChild(tr);
+  });
+  tbody.innerHTML = '';
+  tbody.appendChild(frag);
+}
+
+// =============================================
+// SET DE CÓDIGOS CON SALDO — cruza CÓDIGO (Saldo) vs CÓDIGO BPCS (Artículos)
+// =============================================
+let _saldoCodigosSet = null;
+function getSaldoCodigosSet() {
+  if (!dataSaldo.length) return null; // saldo aun no ha cargado: estado desconocido
+  if (_saldoCodigosSet) return _saldoCodigosSet;
+  const colsSaldo = getSaldoColsCached(Object.keys(dataSaldo[0]));
+  _saldoCodigosSet = new Set(
+    dataSaldo.map(r => String(r[colsSaldo.codigo] || '').trim().toUpperCase()).filter(Boolean)
+  );
+  return _saldoCodigosSet;
+}
+
+function filterArticulos() {
+  if (!dataArticulos.length) { alert('Los datos aun no han cargado. Presiona Actualizar primero.'); return; }
+  const q = document.getElementById('search-articulos').value.trim().toLowerCase();
+  const estadoFiltro = document.getElementById('filter-estado-articulos').value; // '', 'activo', 'inactivo'
+  const cols = getArticulosColsCached(Object.keys(dataArticulos[0]));
+  const codigosSaldo = getSaldoCodigosSet();
+
+  const filtered = dataArticulos.filter((r, i) => {
+    const coincideTexto = !q || _searchIndex.articulos[i].includes(q);
+    let coincideEstado = true;
+    if (estadoFiltro) {
+      const activo = codigosSaldo && codigosSaldo.has(String(r[cols.codigoBpcs] || '').trim().toUpperCase());
+      coincideEstado = estadoFiltro === 'activo' ? activo : !activo;
+    }
+    return coincideTexto && coincideEstado;
+  });
+  renderArticulos(filtered);
+}
+
+function clearFilterArticulos() {
+  document.getElementById('search-articulos').value = '';
+  document.getElementById('filter-estado-articulos').value = '';
+  renderArticulos(dataArticulos);
+}
+
+function refrescarVistaArticulos() {
+  if ((_valorActivo('search-articulos') || document.getElementById('filter-estado-articulos').value) && dataArticulos.length) filterArticulos();
+  else renderArticulos(dataArticulos);
+}
+
+
+// =============================================
+// MAESTRA DE ANAQUELES
+// =============================================
+async function loadAnaqueles(forceRefresh = true) {
+  const btn = document.getElementById('btn-anaqueles');
+  btn.innerHTML = '<span class="material-symbols-outlined spin text-[16px]">sync</span> Cargando...';
+  document.getElementById('tbody-anaqueles').innerHTML = '<tr class="loading-row"><td colspan="8"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Conectando con Google Sheets...</td></tr>';
+
+  if (!URL_ANAQUELES) {
+    document.getElementById('tbody-anaqueles').innerHTML = '<tr class="error-row"><td colspan="8">Falta configurar URL_ANAQUELES.</td></tr>';
+    btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar';
+    return;
+  }
+
+  try {
+    const text = await fetchCSV(URL_ANAQUELES, forceRefresh);
+    const { headers, rows } = parseCSV(text);
+    dataAnaqueles = toObjects(headers, rows);
+    buildSearchIndex('anaqueles', dataAnaqueles);
+    refrescarVistaAnaqueles();
+    document.getElementById('last-update-anaqueles').textContent = ts();
+  } catch(e) {
+    document.getElementById('tbody-anaqueles').innerHTML = '<tr class="error-row"><td colspan="8">Error al cargar anaqueles: ' + e.message + '</td></tr>';
+  }
+  btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar';
+}
+
+function renderAnaqueles(data) {
+  const tbody = document.getElementById('tbody-anaqueles');
+  if (!data.length) { tbody.innerHTML = '<tr class="loading-row"><td colspan="8">Sin anaqueles registrados</td></tr>'; return; }
+
+  const cols = getAnaquelesColsCached(Object.keys(data[0]));
+  const ubicacionesOcupadas = getSaldoUbicacionesOcupadas();
+  const frag = document.createDocumentFragment();
+
+  data.forEach(row => {
+    const ubicacion = row[cols.ubicacion] || '';
+    const ocupado = ubicacionesOcupadas && ubicacionesOcupadas.has(String(ubicacion).trim().toUpperCase());
+    const estatusBadge = !ubicacionesOcupadas
+      ? '<span style="color:#707978;font-size:11px;">—</span>'
+      : ocupado
+        ? '<span class="badge-error">OCUPADO</span>'
+        : '<span class="badge-ok">DISPONIBLE</span>';
+    const tr = document.createElement('tr');
+    tr.className = 'transition-colors';
+    tr.innerHTML =
+        '<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;"><input type="checkbox" class="row-check w-4 h-4 accent-blue-600 cursor-pointer"></td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.tipo]      || '—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.bodega]    || '—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.rack]      || '—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.posicion]  || '—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.nivel]     || '—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (ubicacion            || '—') + '</td>'
+      + '<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;">'     + estatusBadge + '</td>';
+    frag.appendChild(tr);
+  });
+  tbody.innerHTML = '';
+  tbody.appendChild(frag);
+}
+
+// =============================================
+// SET DE UBICACIONES OCUPADAS — cruza UBICACIÓN (Saldo) vs UBICACIÓN (Anaqueles)
+// Una ubicación se considera OCUPADA si tiene saldo (cantidad > 0) en esa ubicación.
+// =============================================
+let _saldoUbicacionesSet = null;
+function parseCantidadNumero(raw) {
+  let rawQty = (raw || '0').toString().trim();
+  let cleanQty = rawQty.replace(/[^\d.,]/g, '');
+  if (cleanQty.includes(',') && cleanQty.includes('.')) {
+    cleanQty = cleanQty.replace(/\./g, '').replace(',', '.');
+  } else if (cleanQty.includes(',')) {
+    cleanQty = cleanQty.replace(',', '.');
+  } else {
+    cleanQty = cleanQty.replace(/\./g, '');
+  }
+  return parseFloat(cleanQty) || 0;
+}
+function getSaldoUbicacionesOcupadas() {
+  if (!dataSaldo.length) return null; // saldo aun no ha cargado: estatus desconocido
+  if (_saldoUbicacionesSet) return _saldoUbicacionesSet;
+  const colsSaldo = getSaldoColsCached(Object.keys(dataSaldo[0]));
+  const acumulado = {};
+  dataSaldo.forEach(r => {
+    const ubic = String(r[colsSaldo.ubic] || '').trim().toUpperCase();
+    if (!ubic) return;
+    acumulado[ubic] = (acumulado[ubic] || 0) + parseCantidadNumero(r[colsSaldo.cantidad]);
+  });
+  _saldoUbicacionesSet = new Set(Object.keys(acumulado).filter(u => acumulado[u] > 0));
+  return _saldoUbicacionesSet;
+}
+
+// =============================================
+// KPIs de ocupación: BINES / ANAQUEL / ALTURA
+// =============================================
+function updateAnaquelesKPIs() {
+  const tipos = ['bin', 'anaquel', 'altura'];
+  const setDash = () => tipos.forEach(t => {
+    document.getElementById('kpi-' + t + '-disp').textContent = '—';
+    document.getElementById('kpi-' + t + '-ocup').textContent = '—';
+  });
+
+  if (!dataAnaqueles.length) { setDash(); return; }
+  const ubicacionesOcupadas = getSaldoUbicacionesOcupadas();
+  if (!ubicacionesOcupadas) { setDash(); return; }
+
+  const cols = getAnaquelesColsCached(Object.keys(dataAnaqueles[0]));
+  const counts = { BIN: { disp: 0, ocup: 0 }, ANAQUEL: { disp: 0, ocup: 0 }, ALTURA: { disp: 0, ocup: 0 } };
+
+  dataAnaqueles.forEach(r => {
+    const tipo = String(r[cols.tipo] || '').trim().toUpperCase();
+    if (!counts[tipo]) return;
+    const ocupado = ubicacionesOcupadas.has(String(r[cols.ubicacion] || '').trim().toUpperCase());
+    if (ocupado) counts[tipo].ocup++; else counts[tipo].disp++;
+  });
+
+  document.getElementById('kpi-bin-disp').textContent     = counts.BIN.disp;
+  document.getElementById('kpi-bin-ocup').textContent     = counts.BIN.ocup;
+  document.getElementById('kpi-anaquel-disp').textContent = counts.ANAQUEL.disp;
+  document.getElementById('kpi-anaquel-ocup').textContent = counts.ANAQUEL.ocup;
+  document.getElementById('kpi-altura-disp').textContent  = counts.ALTURA.disp;
+  document.getElementById('kpi-altura-ocup').textContent  = counts.ALTURA.ocup;
+}
+
+function filterAnaqueles() {
+  if (!dataAnaqueles.length) { alert('Los datos aun no han cargado. Presiona Actualizar primero.'); return; }
+  const q             = document.getElementById('search-anaqueles').value.trim().toLowerCase();
+  const bodega        = document.getElementById('filter-whs-anaqueles').value.trim().toLowerCase();
+  const estatusFiltro = document.getElementById('filter-estatus-anaqueles').value; // '', 'ocupado', 'disponible'
+  const tipoFiltro    = document.getElementById('filter-tipo-anaqueles').value; // '', 'BIN', 'ANAQUEL', 'ALTURA'
+  const cols          = getAnaquelesColsCached(Object.keys(dataAnaqueles[0]));
+  const ubicacionesOcupadas = getSaldoUbicacionesOcupadas();
+
+  const filtered = dataAnaqueles.filter((r, i) => {
+    const coincideTexto  = !q      || _searchIndex.anaqueles[i].includes(q);
+    const coincideBodega = !bodega || String(r[cols.bodega] || '').toLowerCase().includes(bodega);
+    const coincideTipo   = !tipoFiltro || String(r[cols.tipo] || '').trim().toUpperCase() === tipoFiltro;
+    let coincideEstatus = true;
+    if (estatusFiltro) {
+      const ocupado = ubicacionesOcupadas && ubicacionesOcupadas.has(String(r[cols.ubicacion] || '').trim().toUpperCase());
+      coincideEstatus = estatusFiltro === 'ocupado' ? ocupado : !ocupado;
+    }
+    return coincideTexto && coincideBodega && coincideTipo && coincideEstatus;
+  });
+  renderAnaqueles(filtered);
+}
+
+function clearFilterAnaqueles() {
+  document.getElementById('search-anaqueles').value = '';
+  document.getElementById('filter-whs-anaqueles').value = '';
+  document.getElementById('filter-estatus-anaqueles').value = '';
+  document.getElementById('filter-tipo-anaqueles').value = '';
+  renderAnaqueles(dataAnaqueles);
+}
+
+function refrescarVistaAnaqueles() {
+  const hayFiltro = _valorActivo('search-anaqueles') || _valorActivo('filter-whs-anaqueles') || document.getElementById('filter-estatus-anaqueles').value || document.getElementById('filter-tipo-anaqueles').value;
+  if (hayFiltro && dataAnaqueles.length) filterAnaqueles();
+  else renderAnaqueles(dataAnaqueles);
+  updateAnaquelesKPIs();
+  updateOcupabilidadWidget();
+}
+
+// =============================================
+// OCUPABILIDAD — tabla (meses x días 1-31)
+// =============================================
+function buildOcupabilidadThead() {
+  const thead = document.getElementById('thead-ocupabilidad');
+  if (thead.dataset.built) return; // solo se construye una vez
+  let diasHtml = '';
+  for (let d = 1; d <= 31; d++) {
+    diasHtml += '<th class="font-table-header text-table-header px-2 py-2 text-center" style="border:1px solid #E0E0E0;">' + d + '</th>';
+  }
+  thead.innerHTML =
+      '<tr>'
+    + '<th class="font-table-header text-table-header px-3 py-2 text-center w-8" style="border:1px solid #E0E0E0;"><input type="checkbox" id="chk-all-ocupabilidad" onchange="toggleAllCheck(\'tbody-ocupabilidad\',this.checked)" class="w-4 h-4 accent-blue-600 cursor-pointer"></th>'
+    + '<th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">MES</th>'
+    + '<th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">LOCAL</th>'
+    + '<th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">UBICACIÓN</th>'
+    + '<th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">NAVE</th>'
+    + '<th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">CLIENTE</th>'
+    + diasHtml
+    + '<th class="font-table-header text-table-header px-2 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">MAX</th>'
+    + '<th class="font-table-header text-table-header px-2 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">MIN</th>'
+    + '<th class="font-table-header text-table-header px-2 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">PROM</th>'
+    + '<th class="font-table-header text-table-header px-3 py-2 text-right whitespace-nowrap" style="border:1px solid #E0E0E0;">CAP. CONTRATADA</th>'
+    + '<th class="font-table-header text-table-header px-3 py-2 text-right whitespace-nowrap" style="border:1px solid #E0E0E0;">MAX VS CAP. CONT.</th>'
+    + '<th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">EJECUTIVO</th>'
+    + '</tr>';
+  thead.dataset.built = '1';
+}
+
+async function loadOcupabilidad(forceRefresh = true) {
+  buildOcupabilidadThead();
+  const btn = document.getElementById('btn-ocupabilidad');
+  btn.innerHTML = '<span class="material-symbols-outlined spin text-[16px]">sync</span> Cargando...';
+  document.getElementById('tbody-ocupabilidad').innerHTML = '<tr class="loading-row"><td colspan="42"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Conectando con Google Sheets...</td></tr>';
+
+  if (!URL_OCUPABILIDAD) {
+    document.getElementById('tbody-ocupabilidad').innerHTML = '<tr class="error-row"><td colspan="42">Falta configurar URL_OCUPABILIDAD.</td></tr>';
+    btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar';
+    return;
+  }
+
+  try {
+    const text = await fetchCSV(URL_OCUPABILIDAD, forceRefresh);
+    const { headers, rows } = parseCSV(text);
+    dataOcupabilidad = toObjects(headers, rows);
+    poblarFiltroMesOcupabilidad();
+    refrescarVistaOcupabilidad();
+    document.getElementById('last-update-ocupabilidad').textContent = ts();
+  } catch(e) {
+    document.getElementById('tbody-ocupabilidad').innerHTML = '<tr class="error-row"><td colspan="42">Error al cargar ocupabilidad: ' + e.message + '</td></tr>';
+  }
+  btn.innerHTML = '<span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar';
+}
+
+function poblarFiltroMesOcupabilidad() {
+  if (!dataOcupabilidad.length) return;
+  const cols = getOcupabilidadColsCached(Object.keys(dataOcupabilidad[0]));
+  const sel = document.getElementById('filter-mes-ocupabilidad');
+  const valorPrevio = sel.value;
+  const meses = [...new Set(dataOcupabilidad.map(r => String(r[cols.mes] || '').trim()).filter(Boolean))];
+  sel.innerHTML = '<option value="">Mes: Todos</option>' + meses.map(m => '<option value="' + m + '">' + m + '</option>').join('');
+  if (meses.includes(valorPrevio)) sel.value = valorPrevio;
+}
+
+function renderOcupabilidad(data) {
+  const tbody = document.getElementById('tbody-ocupabilidad');
+  if (!data.length) { tbody.innerHTML = '<tr class="loading-row"><td colspan="42">Sin datos de ocupabilidad</td></tr>'; return; }
+
+  const cols = getOcupabilidadColsCached(Object.keys(data[0]));
+  const frag = document.createDocumentFragment();
+
+  data.forEach(row => {
+    let diasHtml = '';
+    for (let d = 1; d <= 31; d++) {
+      const colDia = cols.dias[d];
+      const val = colDia ? row[colDia] : '';
+      diasHtml += '<td class="px-2 py-2 text-center font-label-data" style="border:1px solid #E5E5E5;">' + (val || '') + '</td>';
+    }
+    const tr = document.createElement('tr');
+    tr.className = 'transition-colors';
+    tr.innerHTML =
+        '<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;"><input type="checkbox" class="row-check w-4 h-4 accent-blue-600 cursor-pointer"></td>'
+      + '<td class="px-3 py-3 font-label-data whitespace-nowrap" style="border:1px solid #E5E5E5;">' + (row[cols.mes]       || '—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data" style="border:1px solid #E5E5E5;">'                  + (row[cols.local]     || '—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data" style="border:1px solid #E5E5E5;">'                  + (row[cols.ubicacion] || '—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data" style="border:1px solid #E5E5E5;">'                  + (row[cols.nave]      || '—') + '</td>'
+      + '<td class="px-3 py-3 " style="border:1px solid #E5E5E5;">'                                 + (row[cols.cliente]   || '—') + '</td>'
+      + diasHtml
+      + '<td class="px-2 py-3 text-center font-label-data font-bold" style="border:1px solid #E5E5E5;">' + (row[cols.max]  || '—') + '</td>'
+      + '<td class="px-2 py-3 text-center font-label-data font-bold" style="border:1px solid #E5E5E5;">' + (row[cols.min]  || '—') + '</td>'
+      + '<td class="px-2 py-3 text-center font-label-data font-bold" style="border:1px solid #E5E5E5;">' + (row[cols.prom] || '—') + '</td>'
+      + '<td class="px-3 py-3 text-right font-label-data" style="border:1px solid #E5E5E5;">'            + (row[cols.capacidad] || '—') + '</td>'
+      + '<td class="px-3 py-3 text-right font-label-data" style="border:1px solid #E5E5E5;">'            + (row[cols.maxVsCap]  || '—') + '</td>'
+      + '<td class="px-3 py-3 font-label-data whitespace-nowrap" style="border:1px solid #E5E5E5;">'     + (row[cols.ejecutivo] || '—') + '</td>';
+    frag.appendChild(tr);
+  });
+  tbody.innerHTML = '';
+  tbody.appendChild(frag);
+}
+
+function filterOcupabilidad() {
+  if (!dataOcupabilidad.length) { alert('Los datos aun no han cargado. Presiona Actualizar primero.'); return; }
+  const mesFiltro = document.getElementById('filter-mes-ocupabilidad').value;
+  if (!mesFiltro) { renderOcupabilidad(dataOcupabilidad); return; }
+  const cols = getOcupabilidadColsCached(Object.keys(dataOcupabilidad[0]));
+  const filtered = dataOcupabilidad.filter(r => String(r[cols.mes] || '').trim() === mesFiltro);
+  renderOcupabilidad(filtered);
+}
+
+function clearFilterOcupabilidad() {
+  document.getElementById('filter-mes-ocupabilidad').value = '';
+  renderOcupabilidad(dataOcupabilidad);
+}
+
+function refrescarVistaOcupabilidad() {
+  if (document.getElementById('filter-mes-ocupabilidad').value && dataOcupabilidad.length) filterOcupabilidad();
+  else renderOcupabilidad(dataOcupabilidad);
+}
+
+// =============================================
+// WIDGET DASHBOARD — Ocupabilidad de hoy + botón Alimentar
+// =============================================
+// Ubicación "normal": no empieza con 00 y su 2.º y 3.er carácter no son letras
+function esUbicacionNormal(ubic) {
+  const u = String(ubic || '').trim().toUpperCase();
+  if (!u) return false;
+  if (u.startsWith('00')) return false;
+  if (/\p{L}/u.test(u.charAt(1))) return false;
+  if (/\p{L}/u.test(u.charAt(2))) return false;
+  return true;
+}
+
+function updateOcupabilidadWidget() {
+  const hoy = new Date();
+  document.getElementById('ocup-fecha-hoy').textContent = hoy.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+  const ubicEl  = document.getElementById('ocup-alturas-val');
+  const totalEl = document.getElementById('ocup-total-val');
+
+  const ocupadas = getSaldoUbicacionesOcupadas(); // Set de ubicaciones únicas con saldo > 0
+  if (!ocupadas) { ubicEl.textContent = '—'; totalEl.textContent = '—'; return; }
+
+  let normales = 0;
+  ocupadas.forEach(u => { if (esUbicacionNormal(u)) normales++; });
+
+  ubicEl.textContent  = normales;
+  totalEl.textContent = normales + PISO_FIJO;
+}
+
+async function alimentarOcupabilidad() {
+  if (!APPS_SCRIPT_URL_OCUPABILIDAD) {
+    alert('Falta configurar APPS_SCRIPT_URL_OCUPABILIDAD en el código.');
+    return;
+  }
+  const totalEl = document.getElementById('ocup-total-val');
+  if (totalEl.textContent === '—') {
+    alert('Aún no se pudo calcular el total (espera a que carguen Saldo y Anaqueles) y vuelve a intentar.');
+    return;
+  }
+
+  const valor = Number(totalEl.textContent);
+  const hoy   = new Date();
+  const mes   = hoy.getMonth() + 1;
+  const anio  = hoy.getFullYear();
+  const dia   = hoy.getDate();
+
+  const btn = document.getElementById('btn-alimentar-ocupabilidad');
+  const msg = document.getElementById('ocup-msg');
+  const original = btn.innerHTML;
+  btn.innerHTML = '<span class="material-symbols-outlined spin text-[16px]">sync</span> Enviando...';
+  btn.style.pointerEvents = 'none';
+  msg.style.color = '#888';
+  msg.textContent = '';
+
+  try {
+    const resp = await fetch(APPS_SCRIPT_URL_OCUPABILIDAD, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita preflight CORS
+      body: JSON.stringify({ token: UPLOAD_TOKEN, action: 'alimentarOcupabilidad', mes, anio, dia, valor })
+    });
+    const result = await resp.json();
+
+    if (!result.ok) {
+      msg.style.color = '#DC2626';
+      msg.textContent = 'No se pudo guardar: ' + (result.error || 'Error desconocido');
+      return;
+    }
+
+    msg.style.color = '#15803D';
+    msg.textContent = 'Guardado: día ' + dia + ' = ' + valor + '. El Sheet puede tardar 1-2 min en reflejarlo.';
+    setTimeout(() => loadOcupabilidad(true), 3000);
+  } catch (e) {
+    msg.style.color = '#DC2626';
+    msg.textContent = 'Error de conexión: ' + e.message;
+  } finally {
+    btn.innerHTML = original;
+    btn.style.pointerEvents = '';
+  }
+}
+
+
+
+// =============================================
+// REAPLICAR FILTROS/BUSQUEDA VIGENTES TRAS CADA CARGA
+// (para que el auto-refresco no te resetee lo que estabas viendo)
+// =============================================
+function _valorActivo(id) {
+  const el = document.getElementById(id);
+  return !!(el && String(el.value || '').trim());
+}
+
+function refrescarVistaSaldo() {
+  const globalQ = (document.getElementById('global-search')?.value || '').trim();
+  if (globalQ) { debouncedGlobalSearch(globalQ); return; }
+  const activo = ['search-saldo','filter-whs-saldo','filter-codigo-saldo','filter-lote-saldo','filter-ean-saldo'].some(_valorActivo);
+  if (activo && dataSaldo.length) filterSaldo();
+  else renderVirtual('saldo', dataSaldo, renderSaldo);
+}
+
+function refrescarVistaAlertas() {
+  const activo = ['search-alertas','filter-whs-alertas'].some(_valorActivo);
+  if (activo && dataSaldo.length) filterAlertas();
+  else renderAlertas(dataSaldo);
+}
+
+function refrescarVistaMov() {
+  const globalQ = (document.getElementById('global-search')?.value || '').trim();
+  if (globalQ) { debouncedGlobalSearch(globalQ); return; }
+  const activo = ['search-mov','fecha-desde','fecha-hasta','filter-comentario-mov'].some(_valorActivo);
+  if (activo && dataMov.length) filterMov();
+  else renderVirtual('mov', dataMov, renderMov);
+}
+
+function refrescarVistaBajas() {
+  const activo = ['search-bajas','filter-destino-bajas','bajas-desde','bajas-hasta'].some(_valorActivo);
+  if (activo && dataBajas.length) filterBajas();
+  else renderVirtual('bajas', dataBajas, renderBajas);
+}
+
+// =============================================
+// EAN EN SALDO — cruza CODIGO (Saldo) con CODIGO BPCS / CODIGO (Artículos)
+// =============================================
+let _eanMap = null;
+
+function getEanMap() {
+  if (_eanMap) return _eanMap;
+  if (!dataArticulos.length) return null; // artículos aún no cargan
+  const c = getArticulosColsCached(Object.keys(dataArticulos[0]));
+  const m = new Map();
+  dataArticulos.forEach(r => {
+    const info = {
+      ean13: String(r[c.ean13] || '').replace(/\s+/g, ''),
+      ean14: String(r[c.ean14] || '').replace(/\s+/g, '')
+    };
+    const kb = String(r[c.codigoBpcs] || '').trim().toUpperCase();
+    const kc = String(r[c.codigo] || '').trim().toUpperCase();
+    if (kb) m.set(kb, info);
+    if (kc && !m.has(kc)) m.set(kc, info);
+  });
+  _eanMap = m;
+  return m;
+}
+
+function getEanInfo(codigo) {
+  const m = getEanMap();
+  if (!m) return null;
+  return m.get(String(codigo || '').trim().toUpperCase()) || null;
+}
+
+function eanCellHtml(codigo) {
+  const inf = getEanInfo(codigo);
+  const td = '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">';
+  if (!inf || (!inf.ean13 && !inf.ean14)) return td + '<span style="color:#707978;">—</span></td>';
+  return td
+    + '<div title="EAN 13">' + (inf.ean13 || '—') + '</div>'
+    + (inf.ean14 ? '<div title="EAN 14" style="font-size:10px;color:#707978;">' + inf.ean14 + '</div>' : '')
+    + '</td>';
+}
+
+// Índice de búsqueda de Saldo + EAN (para que el buscador general también encuentre por EAN)
+function rebuildSaldoSearchIndex() {
+  if (!dataSaldo.length) { _searchIndex.saldo = []; return; }
+  const cols = getSaldoColsCached(Object.keys(dataSaldo[0]));
+  _searchIndex.saldo = dataSaldo.map(row => {
+    let s = Object.values(row).join('\u0000');
+    const inf = getEanInfo(row[cols.codigo]);
+    if (inf) s += '\u0000' + inf.ean13 + '\u0000' + inf.ean14;
+    return s.toLowerCase();
+  });
+}
+
+// Se llama cuando cambian los artículos: recalcula el mapa EAN y repinta Saldo
+function refrescarSaldoConEan() {
+  _eanMap = null;
+  if (!dataSaldo.length) return;
+  rebuildSaldoSearchIndex();
+  refrescarVistaSaldo();
+}
+
+// =============================================
+// MAESTRA DE ARTÍCULOS — PLANTILLA (descargar / cargar)
+// Modos: "alimentar" (agrega nuevos y actualiza existentes) | "sobrescribir" (reemplaza todo)
+// =============================================
+let _artPendiente = null;
+
+function _normHeader(s) {
+  return String(s || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^A-Z0-9]/g, '').replace('DESCRIPCCION', 'DESCRIPCION');
+}
+
+function descargarPlantillaArticulos() {
+  if (!dataArticulos.length) {
+    alert('Aún no se han cargado los artículos. Presiona "Actualizar" primero (se usan como base para armar la plantilla con las cabeceras correctas).');
+    return;
+  }
+  const headers = Object.keys(dataArticulos[0]);
+  const aoa = [headers];
+  dataArticulos.forEach(r => aoa.push(headers.map(h => r[h] || '')));
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa); // todo como texto: los EAN no se convierten a notación científica
+  ws['!cols'] = headers.map(h => ({ wch: /desc/i.test(h) ? 42 : Math.max(12, h.length + 2) }));
+
+  const info = [
+    ['PLANTILLA — MAESTRA DE ARTÍCULOS'],
+    [''],
+    ['1. Edita la hoja "Plantilla Artículos". No cambies los nombres de las cabeceras.'],
+    ['2. CODIGO BPCS es la llave que identifica a cada artículo (si está vacío se usa CODIGO).'],
+    ['3. ALIMENTAR: agrega los artículos nuevos y actualiza los existentes. Las celdas vacías NO borran datos.'],
+    ['4. SOBRESCRIBIR: reemplaza TODA la maestra por el contenido de la plantilla (antes se guarda un respaldo en la hoja oculta BAK_MAESTRA_ARTICULOS).'],
+    ['5. Los EAN van como texto y solo dígitos (EAN 13: 13 dígitos, EAN 14: 14 dígitos).'],
+    ['6. ID MAESTRA vacío: se asigna automáticamente.']
+  ];
+  const wsInfo = XLSX.utils.aoa_to_sheet(info);
+  wsInfo['!cols'] = [{ wch: 120 }];
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Plantilla Artículos');
+  XLSX.utils.book_append_sheet(wb, wsInfo, 'Instrucciones');
+  XLSX.writeFile(wb, `plantilla_articulos_${new Date().toISOString().slice(0, 10)}.xlsx`);
+}
+
+async function cargarPlantillaArticulos(event) {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+
+  if (!APPS_SCRIPT_URL_OCUPABILIDAD) {
+    alert('Falta configurar APPS_SCRIPT_URL_OCUPABILIDAD en el código.');
+    return;
+  }
+
+  try {
+    const buffer = await file.arrayBuffer();
+    const wb = XLSX.read(buffer, { type: 'array' });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+    if (!aoa.length) { alert('El archivo está vacío.'); return; }
+
+    const toStr = v => v === null || v === undefined ? ''
+      : typeof v === 'number' ? (Number.isInteger(v) ? v.toFixed(0) : String(v))
+      : String(v).trim();
+
+    const headers = aoa[0].map(toStr);
+    const idx = n => headers.findIndex(h => _normHeader(h) === n);
+    const iBpcs = idx('CODIGOBPCS'), iCod = idx('CODIGO'), i13 = idx('EAN13'), i14 = idx('EAN14');
+    if (iBpcs === -1) {
+      alert('La plantilla debe incluir la columna "CODIGO BPCS".\n\nDescarga la plantilla desde el dashboard para usar las cabeceras correctas.');
+      return;
+    }
+
+    const todas = aoa.slice(1)
+      .filter(r => r.some(v => toStr(v) !== ''))
+      .map(r => headers.map((_, i) => toStr(r[i])));
+    if (!todas.length) { alert('La plantilla no tiene filas de datos (solo cabeceras).'); return; }
+
+    const llave = r => String(r[iBpcs] || (iCod > -1 ? r[iCod] : '') || '').trim().toUpperCase();
+    const rows = todas.filter(r => llave(r));
+    const sinCodigo = todas.length - rows.length;
+    if (!rows.length) { alert('Ninguna fila tiene CODIGO BPCS ni CODIGO.'); return; }
+
+    // Duplicados dentro de la plantilla
+    const vistos = new Set();
+    let duplicadas = 0;
+    rows.forEach(r => { const k = llave(r); if (vistos.has(k)) duplicadas++; else vistos.add(k); });
+
+    // Validación de EAN
+    const eanSci = [], eanMalos = [];
+    rows.forEach(r => [i13, i14].forEach(ix => {
+      if (ix < 0) return;
+      const v = r[ix];
+      if (!v) return;
+      if (/^\d(\.\d+)?e[+-]?\d+$/i.test(v)) eanSci.push(llave(r) + ': ' + v);
+      else if (!/^\d{8,14}$/.test(v)) eanMalos.push(llave(r) + ': ' + v);
+    }));
+    if (eanSci.length) {
+      alert('Hay EAN en notación científica (Excel los recortó) y no se pueden cargar:\n\n' +
+        eanSci.slice(0, 5).join('\n') + (eanSci.length > 5 ? '\n… y ' + (eanSci.length - 5) + ' más' : '') +
+        '\n\nFormatea las columnas EAN como Texto o usa la plantilla descargada del dashboard.');
+      return;
+    }
+
+    // Comparar contra la maestra actual
+    const cols = dataArticulos.length ? getArticulosColsCached(Object.keys(dataArticulos[0])) : null;
+    const existentes = new Set(cols
+      ? dataArticulos.map(r => String(r[cols.codigoBpcs] || r[cols.codigo] || '').trim().toUpperCase()).filter(Boolean)
+      : []);
+    let nuevos = 0, actualizar = 0;
+    vistos.forEach(k => existentes.has(k) ? actualizar++ : nuevos++);
+
+    const hn = new Set(headers.map(_normHeader));
+    const faltantes = dataArticulos.length
+      ? Object.keys(dataArticulos[0]).filter(k => !hn.has(_normHeader(k)))
+      : [];
+
+    _artPendiente = { nombre: file.name, headers, rows, nuevos, actualizar, sinCodigo, duplicadas, faltantes, eanMalos, actuales: dataArticulos.length };
+    mostrarModalArticulos();
+  } catch (e) {
+    alert('Error al leer la plantilla: ' + e.message);
+  }
+}
+
+function mostrarModalArticulos() {
+  const p = _artPendiente;
+  if (!p) return;
+  const fila = (txt, val, color) =>
+    '<div class="flex justify-between py-1" style="border-bottom:1px solid #F0F0F0;"><span>' + txt + '</span><b style="color:' + (color || '#1A1A1A') + ';">' + val + '</b></div>';
+
+  let html = '<div class="text-left text-[13px]">'
+    + '<div class="mb-2" style="color:#666;word-break:break-all;" id="art-upload-nombre"></div>'
+    + fila('Filas válidas en la plantilla', p.rows.length)
+    + fila('Artículos nuevos', p.nuevos, '#16A34A')
+    + fila('Artículos existentes (se actualizan)', p.actualizar, '#2563EB')
+    + fila('Artículos hoy en la maestra', p.actuales);
+  if (p.sinCodigo) html += fila('Filas sin código (se ignoran)', p.sinCodigo, '#B45309');
+  if (p.duplicadas) html += fila('Códigos repetidos en la plantilla', p.duplicadas, '#B45309');
+  html += '</div>';
+
+  let avisos = '';
+  if (p.eanMalos.length) {
+    avisos += '<div class="mt-3 text-left text-[12px] rounded-md p-2" style="background:#FEF3C7;color:#92400E;">'
+      + '⚠ ' + p.eanMalos.length + ' EAN con formato raro (se cargan igual): '
+      + p.eanMalos.slice(0, 3).join(' · ') + (p.eanMalos.length > 3 ? ' …' : '') + '</div>';
+  }
+  if (p.faltantes.length) {
+    avisos += '<div class="mt-3 text-left text-[12px] rounded-md p-2" style="background:#FEE2E2;color:#991B1B;">'
+      + '⚠ La plantilla no trae estas columnas: <b>' + p.faltantes.join(', ') + '</b>. '
+      + 'Con <b>Sobrescribir</b> quedarán vacías; con <b>Alimentar</b> no se tocan.</div>';
+  }
+  if (p.rows.length < p.actuales) {
+    avisos += '<div class="mt-3 text-left text-[12px] rounded-md p-2" style="background:#FEE2E2;color:#991B1B;">'
+      + '⚠ La plantilla tiene menos artículos (' + p.rows.length + ') que la maestra actual (' + p.actuales + '). '
+      + 'Con <b>Sobrescribir</b> se eliminarán los demás.</div>';
+  }
+
+  document.getElementById('art-upload-resumen').innerHTML = html + avisos;
+  document.getElementById('art-upload-nombre').textContent = p.nombre;
+  document.getElementById('art-upload-modal').classList.remove('hidden');
+}
+
+function cerrarModalArticulos() {
+  document.getElementById('art-upload-modal').classList.add('hidden');
+}
+
+async function enviarCargaArticulos(modo) {
+  const p = _artPendiente;
+  if (!p) return;
+
+  if (modo === 'sobrescribir') {
+    const ok = confirm('Vas a SOBRESCRIBIR toda la hoja "MAESTRA DE ARTICULOS" con ' + p.rows.length + ' artículo(s).\n\n' +
+      'Se guarda un respaldo automático en la hoja oculta BAK_MAESTRA_ARTICULOS.\n\n¿Confirmas?');
+    if (!ok) return;
+  }
+
+  const btnA = document.getElementById('btn-art-alimentar');
+  const btnS = document.getElementById('btn-art-sobrescribir');
+  const txtA = btnA.innerHTML, txtS = btnS.innerHTML;
+  const btnActivo = modo === 'alimentar' ? btnA : btnS;
+  btnActivo.innerHTML = '<span class="material-symbols-outlined spin text-[16px]">sync</span> Subiendo...';
+  btnA.style.pointerEvents = 'none';
+  btnS.style.pointerEvents = 'none';
+
+  try {
+    const resp = await fetch(APPS_SCRIPT_URL_OCUPABILIDAD, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita preflight CORS
+      body: JSON.stringify({ token: UPLOAD_TOKEN, action: 'cargarArticulos', modo, headers: p.headers, rows: p.rows })
+    });
+    const r = await resp.json();
+    if (!r.ok) { alert('No se pudo cargar la plantilla:\n' + (r.error || 'Error desconocido')); return; }
+
+    aplicarCargaArticulosLocal(modo, p.headers, p.rows);
+    cerrarModalArticulos();
+    _artPendiente = null;
+
+    const msg = modo === 'alimentar'
+      ? 'Listo. ' + r.nuevas + ' nuevo(s), ' + r.actualizadas + ' actualizado(s), ' + r.sinCambios + ' sin cambios.'
+      : 'Listo. Se escribieron ' + r.escritas + ' artículo(s). Respaldo en la hoja oculta ' + r.backup + '.';
+    alert(msg + '\n\nYa lo ves reflejado aquí; el Sheet publicado (CSV) puede tardar 1-2 minutos en actualizarse.');
+    setTimeout(() => loadArticulos(true), 120000);
+  } catch (e) {
+    alert('Error al subir la plantilla: ' + e.message);
+  } finally {
+    btnA.innerHTML = txtA;
+    btnS.innerHTML = txtS;
+    btnA.style.pointerEvents = '';
+    btnS.style.pointerEvents = '';
+  }
+}
+
+// Refleja de inmediato la carga en pantalla (sin esperar a que el CSV publicado se actualice)
+function aplicarCargaArticulosLocal(modo, headers, rows) {
+  const sheetKeys = dataArticulos.length ? Object.keys(dataArticulos[0]) : [];
+  const porNorm = new Map(sheetKeys.map(k => [_normHeader(k), k]));
+  const destino = headers.map(h => porNorm.get(_normHeader(h)) || h);
+  const iB = headers.findIndex(h => _normHeader(h) === 'CODIGOBPCS');
+  const iC = headers.findIndex(h => _normHeader(h) === 'CODIGO');
+  const llaveTpl = r => String(r[iB] || (iC > -1 ? r[iC] : '') || '').trim().toUpperCase();
+
+  if (modo === 'sobrescribir') {
+    dataArticulos = rows.map(r => { const o = {}; destino.forEach((k, i) => o[k] = r[i] || ''); return o; });
+  } else {
+    const cols = sheetKeys.length ? getArticulosColsCached(sheetKeys) : null;
+    const mapa = new Map();
+    if (cols) dataArticulos.forEach(o => {
+      const k = String(o[cols.codigoBpcs] || o[cols.codigo] || '').trim().toUpperCase();
+      if (k) mapa.set(k, o);
+    });
+    rows.forEach(r => {
+      const k = llaveTpl(r);
+      let o = mapa.get(k);
+      if (!o) {
+        o = {};
+        sheetKeys.forEach(sk => o[sk] = '');
+        dataArticulos.push(o);
+        mapa.set(k, o);
+      }
+      destino.forEach((dk, i) => { if (r[i] !== '') o[dk] = r[i]; }); // vacío no borra
+    });
+  }
+
+  _articulosColsCache = null;
+  buildSearchIndex('articulos', dataArticulos);
+  refrescarVistaArticulos();
+  document.getElementById('last-update-articulos').textContent = ts();
+  refrescarSaldoConEan();
+}
+
+// Carga progresiva: saldo primero (tab activo), luego mov y bajas en background
+let _lastAutoRefresh = Date.now();
+async function cargarTodo(forceRefresh = false) {
+  // Saldo es lo primero que el usuario ve — cargarlo antes
+  await loadSaldo(forceRefresh);
+  // Mov, Bajas, Articulos, Anaqueles y Ocupabilidad en paralelo, pero sin bloquear el UI
+  Promise.allSettled([
+    loadMov(forceRefresh),
+    loadBajas(forceRefresh),
+    loadArticulos(forceRefresh),
+    loadAnaqueles(forceRefresh),
+    loadOcupabilidad(forceRefresh)
+  ]);
+  _lastAutoRefresh = Date.now();
+}
+// Solo auto-refresh si la pestaña está activa (evita refreshes innecesarios)
+function autoRefresh() {
+  if (!document.hidden) cargarTodo(true);
+}
+cargarTodo(false); // primera carga: usa caché si hay
+updateOcupabilidadWidget(); // muestra la fecha de hoy de inmediato, sin esperar a que carguen los datos
+setInterval(autoRefresh, 600000); // auto-refresco inteligente: solo si pestaña activa
+
+// Si estuviste con la pestaña oculta/minimizada y ya pasaron 10+ min desde el
+// último refresco, al volver a la pestaña se refresca de inmediato en vez de
+// esperar al próximo "tick" del setInterval (que el navegador puede pausar
+// mientras la pestaña está en segundo plano).
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && Date.now() - _lastAutoRefresh >= 600000) {
+    autoRefresh();
+  }
+});
+
+// =============================================
+// MODAL CAMPANILLA Y USUARIO
+// =============================================
+function mostrarAlertas() {
+  const alertas = document.querySelectorAll('#tbody-alertas tr:not(.loading-row):not(.error-row)');
+  const count = alertas.length;
+  const msg = count > 0
+    ? `<span style="color:#DC2626;font-size:28px;font-weight:700">${count}</span><br><span style="font-size:13px;color:#333">producto${count !== 1 ? 's' : ''} con alerta de vencimiento activa</span><br><br><span style="font-size:12px;color:#666">Ir a <b>Alertas Críticas</b> para ver el detalle.</span>`
+    : `<span style="color:#16A34A;font-size:28px;font-weight:700">✓</span><br><span style="font-size:13px;color:#333">Sin alertas críticas activas</span>`;
+  mostrarModal('🔔 Alertas de Vencimiento', msg);
+}
+
+function mostrarInfoApp() {
+  const msg = `<div style="text-align:center;padding:8px 0">
+    <div style="font-size:40px;margin-bottom:8px">👷</div>
+    <div style="font-size:18px;font-weight:700;color:#1A1A1A;margin-bottom:4px">Creado por Omar Bernales</div>
+    <div style="font-size:12px;color:#666;margin-bottom:16px">Odan89</div>
+    <div style="font-size:12px;color:#333;background:#F5F5F5;border-radius:6px;padding:10px 14px;text-align:left;line-height:1.8">
+      📦 <b>Sistema:</b> Salon Logic WMS<br>
+      🔗 <b>Fuente:</b> Google Sheets en tiempo real<br>
+      ⏱ <b>Refresco:</b> Automático cada 5 min<br>
+      📁 <b>Archivo:</b> Unidireccional (solo lectura)
+    </div>
+  </div>`;
+  mostrarModal('ℹ️ Información del Sistema', msg);
+}
+
+function mostrarModal(titulo, contenido) {
+  document.getElementById('wms-modal-title').innerHTML = titulo;
+  document.getElementById('wms-modal-body').innerHTML = contenido;
+  document.getElementById('wms-modal').classList.remove('hidden');
+}
+
+function cerrarModal() {
+  document.getElementById('wms-modal').classList.add('hidden');
+}
+
+</script>
+<!-- Modal general -->
+<div id="wms-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center">
+  <div onclick="cerrarModal()" class="absolute inset-0 bg-black/40"></div>
+  <div class="relative rounded-xl shadow-2xl w-full max-w-sm mx-4 p-6" style="background:#FFFFFF;border:1px solid #E5E5E5;">
+    <div class="flex justify-between items-center mb-4">
+      <h3 id="wms-modal-title" class="font-bold text-[15px]" style="color:#1A1A1A;"></h3>
+      <button onclick="cerrarModal()" class="transition-colors" style="color:#999;">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div id="wms-modal-body" class="text-center" style="color:#333;"></div>
+    <button onclick="cerrarModal()" class="btn-primary mt-5 w-full py-2 rounded-md text-[13px]">Cerrar</button>
+  </div>
+</div>
+
+<!-- Modal carga plantilla Artículos -->
+<div id="art-upload-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center">
+  <div onclick="cerrarModalArticulos()" class="absolute inset-0 bg-black/40"></div>
+  <div class="relative rounded-xl shadow-2xl w-full max-w-md mx-4 p-6" style="background:#FFFFFF;border:1px solid #E5E5E5;">
+    <div class="flex justify-between items-center mb-4">
+      <h3 class="font-bold text-[15px]" style="color:#1A1A1A;">Cargar plantilla de Artículos</h3>
+      <button onclick="cerrarModalArticulos()" class="transition-colors" style="color:#999;">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div id="art-upload-resumen" style="color:#333;"></div>
+    <div class="mt-5 flex flex-col gap-2">
+      <button id="btn-art-alimentar" onclick="enviarCargaArticulos('alimentar')" class="btn-primary w-full py-2 rounded-md text-[13px] flex items-center justify-center gap-1">
+        <span class="material-symbols-outlined text-[16px]">add_circle</span> Alimentar (agregar nuevos y actualizar)
+      </button>
+      <button id="btn-art-sobrescribir" onclick="enviarCargaArticulos('sobrescribir')" class="btn-outline-cyan w-full py-2 rounded-md text-[13px] flex items-center justify-center gap-1" style="border-color:#DC2626;color:#DC2626;">
+        <span class="material-symbols-outlined text-[16px]">sync_alt</span> Sobrescribir toda la maestra
+      </button>
+      <button onclick="cerrarModalArticulos()" class="btn-ghost w-full py-2 rounded-md text-[13px]">Cancelar</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
