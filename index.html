@@ -2,936 +2,280 @@
 <html class="light" lang="es">
 <head>
 <meta charset="utf-8">
-<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Saldo Kamill — Dashboard Ejecutivo</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
 <script id="tailwind-config">
-  tailwind.config = {
-    darkMode: "class",
-    theme: {
-      extend: {
-        "colors": {
-          /* ── Logistics Executive Palette ── */
-          "primary":                "#2563EB",   /* Golden Yellow  */
-          "on-primary":             "#FFFFFF",
-          "primary-container":      "#1E3A6E",
-          "on-primary-container":   "#93C5FD",
-          "secondary":              "#00EBFF",   /* Cyan / Tertiary */
-          "on-secondary":           "#0D0D0D",
-          "secondary-container":    "#003840",
-          "on-secondary-container": "#00EBFF",
-          "tertiary":               "#666666",
-          "on-tertiary":            "#F5F5F5",
-          "tertiary-container":     "#2A2A2A",
-          "error":                  "#FF4C4C",
-          "on-error":               "#0D0D0D",
-          "error-container":        "#3B0000",
-          "on-error-container":     "#FF4C4C",
-          /* ── Surfaces (dark executive) ── */
-          "background":             "#F5F5F5",
-          "on-background":          "#1A1A1A",
-          "surface":                "#FFFFFF",
-          "on-surface":             "#1A1A1A",
-          "surface-variant":        "#F0F0F0",
-          "on-surface-variant":     "#555555",
-          "surface-container-lowest":"#FFFFFF",
-          "surface-container-low":  "#F8F8F8",
-          "surface-container":      "#F0F0F0",
-          "surface-container-high": "#E8E8E8",
-          "surface-container-highest":"#E0E0E0",
-          "surface-dim":            "#E0E0E0",
-          "surface-bright":         "#FFFFFF",
-          "inverse-surface":        "#F5F5F5",
-          "inverse-on-surface":     "#0D0D0D",
-          "inverse-primary":        "#3A2F00",
-          /* ── Outlines ── */
-          "outline":                "#CCCCCC",
-          "outline-variant":        "#E5E5E5",
-          /* ── Fixed / misc ── */
-          "surface-tint":           "#2563EB",
-          "primary-fixed":          "#1E3A6E",
-          "primary-fixed-dim":      "#2563EB",
-          "on-primary-fixed":       "#93C5FD",
-          "secondary-fixed":        "#003840",
-          "secondary-fixed-dim":    "#00EBFF"
-        },
-        "fontFamily": {
-          "table-header": ["Inter","sans-serif"],
-          "headline-lg":  ["Inter","sans-serif"],
-          "headline-md":  ["Inter","sans-serif"],
-          "body-lg":      ["Inter","sans-serif"],
-          "body-md":      ["Inter","sans-serif"],
-          "body-sm":      ["Inter","sans-serif"],
-          "label-data":   ["JetBrains Mono","monospace"]
-        },
-        "fontSize": {
-          "table-header": ["11px", {"lineHeight":"16px","letterSpacing":"0.08em","fontWeight":"700"}],
-          "headline-lg":  ["32px", {"lineHeight":"40px","letterSpacing":"-0.03em","fontWeight":"800"}],
-          "body-md":      ["14px", {"lineHeight":"20px","fontWeight":"400"}],
-          "body-lg":      ["16px", {"lineHeight":"24px","fontWeight":"400"}],
-          "body-sm":      ["12px", {"lineHeight":"16px","fontWeight":"400"}],
-          "label-data":   ["12px", {"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],
-          "headline-md":  ["22px", {"lineHeight":"30px","fontWeight":"700"}]
-        }
-      }
-    }
-  }
+tailwind.config = {
+  darkMode: 'class',
+  theme: { extend: {
+    colors: {
+        'navy-accent': '#1E3A5F',
+        'on-navy-accent': '#FFFFFF',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#585F6B',
+        'light-on-primary': '#F6F7FF',
+        'light-primary-container': '#DCE2F2',
+        'light-on-primary-container': '#4B525E',
+        'light-secondary': '#5D5F65',
+        'light-secondary-container': '#E1E2E9',
+        'light-tertiary': '#5C5D78',
+        'light-tertiary-container': '#DBDAFB',
+        'light-error': '#9F403D',
+        'light-on-error': '#FFF7F6',
+        'light-error-container': '#FFDAD7',
+        'light-on-error-container': '#752121',
+        'light-background': '#FCF8F9',
+        'light-on-background': '#151C27',
+        'light-surface': '#FCF8F9',
+        'light-surface-dim': '#DBD9DD',
+        'light-surface-bright': '#FCF8F9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3F4',
+        'light-surface-container': '#F0EDEF',
+        'light-surface-container-high': '#EAE7EA',
+        'light-surface-container-highest': '#E4E2E5',
+        'light-on-surface': '#151C27',
+        'light-surface-variant': '#E4E2E5',
+        'light-on-surface-variant': '#5F5F61',
+        'light-outline': '#7B7A7D',
+        'light-outline-variant': '#E1E2E9',
+        'light-inverse-surface': '#151C27',
+        'light-inverse-on-surface': '#F0EDEF',
+        'light-inverse-primary': '#DCE2F2'
+    },
+    borderRadius: { 'sm':'4px', 'DEFAULT':'6px', 'md':'10px', 'lg':'12px', 'full':'9999px' },
+    spacing: { 'gutter-xs':'4px','gutter-sm':'8px','gutter-md':'16px','gutter-lg':'24px','gutter-xl':'32px','section':'32px','page-margin':'24px' },
+    fontFamily: {
+      'display': ['"Afacad Flux"','sans-serif'], 'headline': ['"Afacad Flux"','sans-serif'],
+      'title': ['"Instrument Sans"','sans-serif'], 'body': ['"Instrument Sans"','sans-serif'],
+      'label': ['"Instrument Sans"','sans-serif'], 'table': ['"Instrument Sans"','sans-serif']
+    },
+    fontSize: {
+      'display-lg': ['36px',{lineHeight:'42px',letterSpacing:'-0.02em',fontWeight:'700'}],
+      'headline-lg': ['28px',{lineHeight:'34px',letterSpacing:'-0.02em',fontWeight:'700'}],
+      'headline-md': ['20px',{lineHeight:'28px',letterSpacing:'-0.01em',fontWeight:'600'}],
+      'title-md': ['15px',{lineHeight:'22px',fontWeight:'600'}],
+      'body-lg': ['15px',{lineHeight:'22px',fontWeight:'400'}],
+      'body-md': ['13px',{lineHeight:'20px',fontWeight:'400'}],
+      'body-sm': ['12px',{lineHeight:'16px',fontWeight:'400'}],
+      'label-lg': ['13px',{lineHeight:'18px',letterSpacing:'0.01em',fontWeight:'600'}],
+      'label-sm': ['11px',{lineHeight:'14px',letterSpacing:'0.04em',fontWeight:'600'}],
+      'table-header': ['11px',{lineHeight:'16px',letterSpacing:'0.06em',fontWeight:'600'}],
+      'label-data': ['12px',{lineHeight:'16px',letterSpacing:'0.01em',fontWeight:'500'}]
+    },
+    transitionDuration: { 'state-change':'120ms' }
+  } }
+};
 </script>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Afacad+Flux:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
 <style>
-  /* ── Base ── */
-  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-  body { font-family: 'Inter', sans-serif; background: #F5F5F5; color: #1A1A1A; }
-
-  /* ── Scrollbar ── */
-  .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
-  .custom-scrollbar::-webkit-scrollbar-track { background: #F0F0F0; border-radius: 4px; }
-  .custom-scrollbar::-webkit-scrollbar-thumb { background: #2563EB; border-radius: 4px; }
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #60A5FA; }
-
-  /* ── Sticky table headers ── */
-  thead th {
-    position: sticky; top: 0; z-index: 10;
-    background: #1E3A6E;
-    color: #E2E8F0;
-    border-bottom: 2px solid #2563EB;
+  .material-symbols-outlined { display:inline-block; width:1em; height:1em; line-height:1 !important; box-sizing:content-box; overflow:hidden; white-space:nowrap; direction:ltr; vertical-align:middle; font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; }
+  [hidden] { display:none !important; }
+  .custom-scrollbar::-webkit-scrollbar { width:6px; height:6px; }
+  .custom-scrollbar::-webkit-scrollbar-track { background:#F6F3F4; border-radius:4px; }
+  .custom-scrollbar::-webkit-scrollbar-thumb { background:#CBD5E1; border-radius:4px; }
+  .custom-scrollbar::-webkit-scrollbar-thumb:hover { background:#94A3B8; }
+  thead th { position:sticky; top:0; z-index:10; background:#1E3A5F; color:#FFFFFF; border-bottom:1px solid #152A45; }
+  tbody tr { border-bottom:1px solid #F0EDEF; }
+  tbody tr:hover { background:#F6F3F4; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .spin { animation:spin 1s linear infinite; }
+  .loading-row td { text-align:center; padding:2.5rem; color:#5F5F61; }
+  .error-row td { text-align:center; padding:2rem; color:#9F403D; }
+  .badge-ok, .badge-warn, .badge-error { display:inline-flex; align-items:center; border-radius:4px; padding:2px 8px; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
+  .badge-ok { background:#DCFCE7; color:#14532D; }
+  .badge-warn { background:#FEF3C7; color:#78350F; }
+  .badge-error { background:#FFDAD7; color:#752121; }
+  body[data-active="saldo"] .tables-col, body[data-active="movimiento"] .tables-col { grid-column:span 12 / span 12; }
+  body[data-active="saldo"] .saldo-scroll, body[data-active="saldo"] .mov-scroll,
+  body[data-active="movimiento"] .saldo-scroll, body[data-active="movimiento"] .mov-scroll { max-height:calc(100vh - 280px); }
+  .resumen-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .resumen-cell { border-bottom:1px solid #E1E2E9; }
+  .resumen-wide { grid-column:span 2; }
+  .kpi-val { font-size:clamp(20px,1.9vw,28px); line-height:1; font-weight:700; letter-spacing:-0.02em; white-space:nowrap; }
+  @media (min-width:768px) { .resumen-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+  @media (min-width:1280px) {
+    .resumen-grid { grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.9fr) minmax(0,1.6fr); }
+    .resumen-cell { border-bottom:0; border-right:1px solid #E1E2E9; }
+    .resumen-wide { grid-column:span 1; }
   }
-
-  /* ── Table rows ── */
-  tbody tr:nth-child(even) { background: #FAFAFA; }
-  tbody tr:nth-child(odd)  { background: #FFFFFF; }
-  tbody tr:hover { background: #EFF6FF; }
-  tbody td { border-color: #E8E8E8 !important; color: #1A1A1A; }
-
-  /* ── Animations ── */
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .spin { animation: spin 1s linear infinite; }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
-  @keyframes fadeIn { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
-
-  /* ── State rows ── */
-  .loading-row td { text-align: center; padding: 2.5rem; color: #888; font-family: 'Inter', sans-serif; }
-  .error-row   td { text-align: center; padding: 2rem;   color: #FF4C4C; }
-
-  /* ── Last update / mono label ── */
-  .last-update { font-size: 11px; color: #999; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.04em; }
-
-  /* ── Status badges ── */
-  .badge-ok    { background: #DCFCE7; color: #15803D; border: 1px solid #BBF7D0; border-radius: 4px; padding: 2px 10px; font-size: 11px; font-weight: 700; letter-spacing:.05em; }
-  .badge-warn  { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; border-radius: 4px; padding: 2px 10px; font-size: 11px; font-weight: 700; letter-spacing:.05em; }
-  .badge-error { background: #FEE2E2; color: #B91C1C; border: 1px solid #FECACA; border-radius: 4px; padding: 2px 10px; font-size: 11px; font-weight: 700; letter-spacing:.05em; }
-
-  /* ── Live pulse dot ── */
-  .auto-dot { width:8px; height:8px; border-radius:50%; background:#16A34A; display:inline-block; animation: pulse 2s infinite; box-shadow: 0 0 4px rgba(22,163,74,.4); }
-
-  /* ── KPI cards accent line ── */
-  .kpi-card { position: relative; overflow: hidden; }
-  .kpi-card::before { content:''; position:absolute; top:0; left:0; width:3px; height:100%; background: #2563EB; }
-  .kpi-card.cyan::before { background: #00EBFF; }
-  .kpi-card.red::before  { background: #FF4C4C; }
-
-  /* ── Nav active indicator ── */
-  a[data-nav].active-nav {
-    color: #FFFFFF !important;
-    background: #2563EB !important;
-    border-right: 3px solid #1D4ED8;
-  }
-
-  /* ── Primary button ── */
-  .btn-primary {
-    background: #2563EB; color: #FFFFFF; font-weight: 700;
-    border-radius: 4px; padding: 4px 14px; font-size: 12px;
-    transition: all .15s;
-  }
-  .btn-primary:hover { background: #1D4ED8; }
-
-  /* ── Secondary/outline button ── */
-  .btn-outline-cyan {
-    background: transparent; color: #1A1A1A;
-    border: 1px solid #CCCCCC; border-radius: 4px;
-    padding: 4px 14px; font-size: 12px; font-weight: 700;
-    transition: all .15s;
-  }
-  .btn-outline-cyan:hover { background: #F0F0F0; }
-
-  .btn-ghost {
-    background: transparent; color: #555555;
-    border: 1px solid #CCCCCC; border-radius: 4px;
-    padding: 4px 14px; font-size: 12px; font-weight: 700;
-    transition: all .15s;
-  }
-  .btn-ghost:hover { border-color: #999; color: #1A1A1A; }
-
-  /* ── Input fields ── */
-  input[type="text"], input[type="search"], input:not([type="checkbox"]):not([type="date"]) {
-    background: #FFFFFF !important; color: #1A1A1A !important;
-    border-color: #CCCCCC !important;
-    font-family: 'JetBrains Mono', monospace;
-  }
-  input[type="date"] {
-    background: #FFFFFF !important; color: #1A1A1A !important;
-    border-color: #CCCCCC !important;
-    color-scheme: light;
-  }
-  input:focus { border-color: #2563EB !important; box-shadow: 0 0 0 3px rgba(37,99,235,.15) !important; }
-
-  /* ── Sidebar ── */
-  aside { background: #0F172A !important; border-right: 1px solid #1E293B !important; }
-
-  /* ── Top header ── */
-  header { background: #0F172A !important; border-bottom: 2px solid #2563EB !important; }
-
-  /* ── Cards ── */
-  .exec-card {
-    background: #FFFFFF;
-    border: 1px solid #E5E5E5;
-    border-radius: 6px;
-    transition: border-color .2s, box-shadow .2s;
-  }
-  .exec-card:hover { border-color: #2563EB; box-shadow: 0 2px 12px rgba(37,99,235,.10); }
-
-  /* ── Section full-width overrides ── */
-  body[data-active="saldo"] .tables-col,
-  body[data-active="movimiento"] .tables-col { grid-column: span 12 / span 12; }
-  body[data-active="saldo"] .saldo-scroll,
-  body[data-active="saldo"] .mov-scroll,
-  body[data-active="movimiento"] .saldo-scroll,
-  body[data-active="movimiento"] .mov-scroll { max-height: calc(100vh - 280px); }
-
-  /* ── Yellow text accent ── */
-  .text-accent { color: #2563EB; }
-  .text-cyan   { color: #00EBFF; }
-
-  /* ── Donut chart container ── */
-  #donut-chart { filter: drop-shadow(0 2px 8px rgba(0,0,0,.1)); }
-
-  /* ── FAB ── */
-  .fab {
-    background: #2563EB; color: #FFFFFF;
-    box-shadow: 0 4px 20px rgba(37,99,235,.30);
-  }
-  .fab:hover { background: #1D4ED8; box-shadow: 0 6px 28px rgba(37,99,235,.40); transform: scale(1.06); }
-
-  /* ── Separator lines with cyan ── */
-  .section-divider { border-color: #1E1E1E; }
 </style>
 </head>
-<body class="bg-background text-on-background">
+<body class="bg-light-background text-light-on-background font-body min-h-screen flex">
 
-<!-- SideNavBar -->
-<aside class="h-screen fixed left-0 top-0 flex flex-col py-6 z-50 w-40" style="background:#0F172A;border-right:1px solid #1E293B;">
-  <div class="px-4 mb-6 flex flex-col items-center gap-2">
-    <div class="w-16 h-16 flex items-center justify-center rounded-lg overflow-hidden " style="border:1px solid #E5E5E5;">
-      <img alt="Logo" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB4NJMHsdDlCg52Ed-P7Bo9t37SoLculsDk4KdYXQhHemRTogxYJNjhTr76JWZ2w9Uwkw7nSEQ9hVWVm4b20NK7QLxgHJvsKk_Vjm8xdHC7-XkqmeUOTuxi52Kb_W_MqJvRi667SqA33Ex--nVyZ-5xua_PcW9Ps3Ta36tI9rid285R6OtPAquWsrHu5VGmij2ABJ0THXPxPz5XDRMolTUzKQEhqlVPgddeGmCKTWfWFuQq-HfO-7r9H512MSPYThjnYpY">
+<aside class="w-56 shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between min-h-screen sticky top-0 z-40">
+  <div>
+    <div class="px-gutter-lg py-gutter-lg border-b border-light-outline-variant flex items-center gap-gutter-md">
+      <div class="w-10 h-10 rounded bg-navy-accent text-on-navy-accent flex items-center justify-center shrink-0"><span class="font-headline text-title-md tracking-tight">SK</span></div>
+      <div class="min-w-0"><h1 class="font-title text-title-md text-light-on-surface leading-tight truncate">Saldo Kamill</h1>
+        <p class="font-body text-body-sm text-light-on-surface-variant truncate">Omar Bernales · Odan89</p></div>
     </div>
-    <div class="text-center">
-      <h1 class="font-semibold text-[13px] leading-none" style="color:#93C5FD;">Omar Bernales</h1>
-      <p class="text-[10px] mt-0.5" style="color:#94A3B8;">Odan89</p>
-    </div>
-    <div class="w-full border-t mt-1" style="border-color:#1E293B;"></div>
+    <nav class="p-gutter-md flex flex-col gap-gutter-xs" aria-label="Navegación principal"><a data-nav="dashboard" onclick="showSection('dashboard')" href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-navy-accent text-on-navy-accent transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span><span class="font-label text-label-lg">Dashboard</span></a><a data-nav="saldo" onclick="showSection('saldo')" href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">inventory_2</span><span class="font-label text-label-lg">Saldo</span></a><a data-nav="movimiento" onclick="showSection('movimiento')" href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">history</span><span class="font-label text-label-lg">Movimiento</span></a><a data-nav="bajas" onclick="showSection('bajas')" href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">trending_down</span><span class="font-label text-label-lg">Rpt. Bajas</span></a><a data-nav="articulos" onclick="showSection('articulos')" href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">category</span><span class="font-label text-label-lg">Artículos</span></a><a data-nav="anaqueles" onclick="showSection('anaqueles')" href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">shelves</span><span class="font-label text-label-lg">Anaqueles</span></a><a data-nav="ocupabilidad" onclick="showSection('ocupabilidad')" href="#" class="flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">grid_view</span><span class="font-label text-label-lg">Ocupabilidad</span></a></nav>
   </div>
-  <nav class="flex-1 space-y-0.5 px-2">
-    <a data-nav="dashboard" onclick="showSection('dashboard')" class="flex flex-col items-center gap-1 px-2 py-3 font-bold active-nav transition-colors duration-200 cursor-pointer" href="#">
-      <span class="material-symbols-outlined text-[20px]">dashboard</span>
-      <span class="text-[10px] font-semibold tracking-wide uppercase">Dashboard</span>
-    </a>
-    <a data-nav="saldo" onclick="showSection('saldo')" class="flex flex-col items-center gap-1 px-2 py-3 transition-colors duration-200 cursor-pointer" style="color:#94A3B8;" href="#">
-      <span class="material-symbols-outlined text-[20px]">inventory_2</span>
-      <span class="text-[10px] font-semibold tracking-wide uppercase">Saldo</span>
-    </a>
-    <a data-nav="movimiento" onclick="showSection('movimiento')" class="flex flex-col items-center gap-1 px-2 py-3 transition-colors duration-200 cursor-pointer" style="color:#94A3B8;" href="#">
-      <span class="material-symbols-outlined text-[20px]">history</span>
-      <span class="text-[10px] font-semibold tracking-wide uppercase">Movimiento</span>
-    </a>
-    <a data-nav="bajas" onclick="showSection('bajas')" class="flex flex-col items-center gap-1 px-2 py-3 transition-colors duration-200 cursor-pointer" style="color:#94A3B8;" href="#">
-      <span class="material-symbols-outlined text-[20px]">trending_down</span>
-      <span class="text-[10px] font-semibold tracking-wide uppercase text-center leading-tight">Rpt. Bajas</span>
-    </a>
-    <a data-nav="articulos" onclick="showSection('articulos')" class="flex flex-col items-center gap-1 px-2 py-3 transition-colors duration-200 cursor-pointer" style="color:#94A3B8;" href="#">
-      <span class="material-symbols-outlined text-[20px]">category</span>
-      <span class="text-[10px] font-semibold tracking-wide uppercase text-center leading-tight">Artículos</span>
-    </a>
-    <a data-nav="anaqueles" onclick="showSection('anaqueles')" class="flex flex-col items-center gap-1 px-2 py-3 transition-colors duration-200 cursor-pointer" style="color:#94A3B8;" href="#">
-      <span class="material-symbols-outlined text-[20px]">shelves</span>
-      <span class="text-[10px] font-semibold tracking-wide uppercase text-center leading-tight">Anaqueles</span>
-    </a>
-    <a data-nav="ocupabilidad" onclick="showSection('ocupabilidad')" class="flex flex-col items-center gap-1 px-2 py-3 transition-colors duration-200 cursor-pointer" style="color:#94A3B8;" href="#">
-      <span class="material-symbols-outlined text-[20px]">grid_view</span>
-      <span class="text-[10px] font-semibold tracking-wide uppercase text-center leading-tight">Ocupabilidad</span>
-    </a>
-  </nav>
-  <div class="px-3 pb-2">
-    <div class="w-full border-t mb-3" style="border-color:#1E293B;"></div>
-    <div class="text-center text-[9px] font-mono" style="color:#475569;letter-spacing:.06em;">Saldo Kamill v2</div>
-  </div>
+  <div class="p-gutter-md border-t border-light-outline-variant"><p class="font-label text-label-data text-light-on-surface-variant">Saldo Kamill WMS v2</p></div>
 </aside>
+<div class="flex-1 min-w-0 flex flex-col min-h-screen">
 
-<!-- TopNavBar -->
-<header class="flex justify-between items-center h-14 px-8 fixed top-0 z-40 w-[calc(100%-10rem)] ml-40" style="background:#1A1A1A;border-bottom:2px solid #FFD100;">
-  <div class="flex items-center gap-4 flex-1">
-    <div class="relative w-full max-w-md">
-      <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px]" style="color:#94A3B8;">search</span>
-      <input id="global-search" class="w-full rounded-md pl-10 pr-4 py-2 text-[13px] outline-none transition-all border" placeholder="Filtrar por producto, lote o ubicacion..." style="background:#2A2A2A;border-color:#3A3A3A;color:#F5F5F5;font-family:'JetBrains Mono',monospace;">
-    </div>
-  </div>
-  <div class="flex items-center gap-5">
-    <div class="flex items-center gap-4 pr-5" style="border-right:1px solid #3A3A3A;">
-      <button onclick="mostrarAlertas()" class="relative transition-all" style="color:#94A3B8;" title="Alertas de vencimiento">
-        <span class="material-symbols-outlined text-[22px]">notifications</span>
-        <span id="alert-badge" class="absolute -top-1 -right-1 w-2 h-2 rounded-full hidden" style="background:#EF4444;"></span>
-      </button>
-      <button onclick="mostrarInfoApp()" class="transition-all" style="color:#94A3B8;" title="Información del sistema">
-        <span class="material-symbols-outlined text-[22px]">account_circle</span>
-      </button>
-    </div>
-    <div class="font-black text-[15px] tracking-widest uppercase" style="color:#FFD100;letter-spacing:.10em;">Saldo Kamill<span style="color:#1A1A1A;font-weight:300;letter-spacing:.04em;margin-left:4px;font-size:11px;vertical-align:middle;">WMS</span></div>
+<header class="h-14 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md sticky top-0 z-30">
+  <div class="flex-1 max-w-md"><label class="relative flex items-center w-full"><span class="sr-only">Búsqueda global</span>
+    <span class="material-symbols-outlined absolute left-gutter-sm text-[18px] text-light-on-surface-variant pointer-events-none" aria-hidden="true">search</span>
+    <input id="global-search" type="search" placeholder="Filtrar por producto, lote o ubicación..." class="w-full rounded border border-light-outline-variant bg-light-surface-container-low pl-8 pr-gutter-md py-1.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:bg-light-surface-container-lowest focus:border-navy-accent focus:ring-1 focus:ring-navy-accent outline-none transition-colors duration-state-change"></label></div>
+  <div class="flex items-center gap-gutter-sm">
+    <div class="flex items-center gap-gutter-sm pr-gutter-md border-r border-light-outline-variant"><span class="inline-block w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+      <span id="last-update-global" class="font-label text-label-data text-light-on-surface-variant">Sincronizando...</span></div>
+    <button onclick="mostrarAlertas()" type="button" aria-label="Alertas de vencimiento" title="Alertas de vencimiento" class="relative inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+      <span class="material-symbols-outlined text-[20px]">notifications</span><span id="alert-badge" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-light-error"></span></button>
+    <button onclick="mostrarInfoApp()" type="button" aria-label="Información del sistema" title="Información del sistema" class="inline-flex items-center justify-center w-9 h-9 rounded text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+      <span class="material-symbols-outlined text-[20px]">account_circle</span></button>
   </div>
 </header>
 
-<!-- Main Content -->
-<main class="mt-14 p-6 min-h-[calc(100vh-56px)] ml-40" style="background:#F5F5F5;">
-
-  <!-- Header -->
-  <div data-section="dashboard" class="mb-6 flex justify-between items-end flex-wrap gap-2">
-    <div>
-      <p class="text-[11px] font-mono uppercase tracking-widest mb-1" style="color:#94A3B8;">Sistema de Gestión de Inventario</p>
-      <h2 class="font-black text-[28px] leading-none" style="color:#1A1A1A;letter-spacing:-.02em;">Resumen de Saldo <span style="color:#FFD100;font-weight:800;">&amp; Stock</span></h2>
-      <p class="text-[13px] mt-1" style="color:#666;">Estado actual de stock y movimientos logísticos en tiempo real.</p>
-    </div>
-    <div class="flex items-center gap-2 pb-1">
-      <span class="auto-dot"></span>
-      <span class="last-update" id="last-update-global">Iniciando auto-actualización cada 5min...</span>
-    </div>
+<main class="flex-1 p-page-margin flex flex-col gap-gutter-lg">
+<div data-section="dashboard" class="flex flex-wrap items-end justify-between gap-gutter-md"><div>
+  <p class="font-label text-label-sm uppercase text-light-on-surface-variant mb-gutter-xs">Sistema de Gestión de Inventario</p>
+  <h2 id="page-title" class="font-headline text-headline-lg text-light-on-surface">Resumen de Saldo y Stock</h2>
+  <p id="page-subtitle" class="font-body text-body-md text-light-on-surface-variant mt-gutter-xs">Estado actual de inventario, alertas de vencimiento y movimientos logísticos.</p></div></div><section data-section="dashboard" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+<div class="resumen-grid">
+<div class="p-gutter-lg flex flex-col justify-between gap-gutter-sm resumen-cell">
+  <div class="flex items-center justify-between gap-gutter-sm"><span class="font-label text-label-sm uppercase text-light-on-surface-variant">Stock Total</span><span class="material-symbols-outlined text-[18px] text-navy-accent" aria-hidden="true">inventory_2</span></div>
+  <div><p id="kpi-total" class="font-display kpi-val text-light-on-surface tabular-nums leading-none">—</p><p class="font-body text-body-sm text-light-on-surface-variant mt-gutter-xs">Unidades en sistema</p></div></div>
+<div class="p-gutter-lg flex flex-col justify-between gap-gutter-sm resumen-cell">
+  <div class="flex items-center justify-between gap-gutter-sm"><span class="font-label text-label-sm uppercase text-light-on-surface-variant">Disponible</span><span class="material-symbols-outlined text-[18px] text-success" aria-hidden="true">check_circle</span></div>
+  <div><p id="kpi-disponible" class="font-display kpi-val text-success tabular-nums leading-none">—</p><p class="font-body text-body-sm text-light-on-surface-variant mt-gutter-xs">Lotes vigentes</p></div></div>
+<div class="p-gutter-lg flex flex-col justify-between gap-gutter-sm resumen-cell">
+  <div class="flex items-center justify-between gap-gutter-sm"><span class="font-label text-label-sm uppercase text-light-on-surface-variant">Vencidos</span><span class="material-symbols-outlined text-[18px] text-light-error" aria-hidden="true">warning</span></div>
+  <div><p id="kpi-bajas" class="font-display kpi-val text-light-error tabular-nums leading-none">—</p><p class="font-body text-body-sm text-light-on-surface-variant mt-gutter-xs">Requieren acción</p></div></div>
+<div class="p-gutter-lg flex flex-col justify-between gap-gutter-sm resumen-cell">
+  <div class="flex items-center justify-between gap-gutter-sm"><span class="font-label text-label-sm uppercase text-light-on-surface-variant">Alertas</span><span class="material-symbols-outlined text-[18px] text-warning" aria-hidden="true">schedule</span></div>
+  <div><p id="kpi-alertas" class="font-display kpi-val text-navy-accent tabular-nums leading-none">—</p><p class="font-body text-body-sm text-light-on-surface-variant mt-gutter-xs">Próx. a vencer (&lt;90d)</p></div></div>
+<div class="p-gutter-lg flex flex-col justify-between gap-gutter-sm resumen-cell resumen-wide">
+  <span class="font-label text-label-sm uppercase text-light-on-surface-variant">Estado de lotes</span>
+  <div class="flex items-center gap-gutter-md">
+    <div class="relative w-28 h-28 shrink-0"><canvas id="donut-chart" width="144" height="144" class="w-full h-full"></canvas>
+      <div class="absolute inset-3 rounded-full bg-light-surface-container-lowest flex flex-col items-center justify-center pointer-events-none">
+        <span id="donut-pct" class="font-headline text-title-md text-light-on-surface tabular-nums leading-none">—</span><span class="font-body text-[10px] text-light-on-surface-variant">Vigentes</span></div></div>
+    <div class="flex-1 min-w-0 flex flex-col">
+      <div class="flex items-center justify-between gap-gutter-sm text-body-md py-0.5"><div class="flex items-center gap-gutter-sm"><span class="w-2.5 h-2.5 rounded-full bg-navy-accent"></span><span class="text-light-on-surface">Vigentes</span></div><span id="legend-vigentes" class="font-label text-label-data text-navy-accent tabular-nums">—</span></div>
+      <div class="flex items-center justify-between gap-gutter-sm text-body-md py-0.5"><div class="flex items-center gap-gutter-sm"><span class="w-2.5 h-2.5 rounded-full bg-warning"></span><span class="text-light-on-surface">Por vencer</span></div><span id="legend-cercanos" class="font-label text-label-data text-warning tabular-nums">—</span></div>
+      <div class="flex items-center justify-between gap-gutter-sm text-body-md py-0.5"><div class="flex items-center gap-gutter-sm"><span class="w-2.5 h-2.5 rounded-full bg-light-error"></span><span class="text-light-on-surface">Vencidos</span></div><span id="legend-vencidos" class="font-label text-label-data text-light-error tabular-nums">—</span></div>
+    </div></div></div>
+<div class="p-gutter-lg flex flex-col justify-between gap-gutter-sm resumen-wide">
+  <div class="flex items-start justify-between gap-gutter-sm"><div><span class="font-label text-label-sm uppercase text-light-on-surface-variant">Ocupabilidad</span>
+    <p class="font-label text-label-sm uppercase text-light-on-surface-variant opacity-70">Nave 2 · Lurín</p></div>
+    <span id="ocup-fecha-hoy" class="font-label text-label-data text-navy-accent tabular-nums">—</span></div>
+  <div class="flex flex-col">
+    <div class="flex items-center justify-between text-body-md py-0.5"><span class="text-light-on-surface-variant">Ubicaciones ocupadas</span><span id="ocup-alturas-val" class="font-label text-label-data font-semibold text-light-on-surface tabular-nums">—</span></div>
+    <div class="flex items-center justify-between text-body-md py-0.5"><span class="text-light-on-surface-variant">Anaqueles / piso</span><span id="ocup-piso-val" class="font-label text-label-data font-semibold text-light-on-surface tabular-nums">36</span></div>
   </div>
-
-  <!-- KPI Cards -->
-  <div data-section="dashboard" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-    <div class="kpi-card exec-card p-5 rounded-md">
-      <div class="flex justify-between items-start mb-3">
-        <div class="p-1.5 rounded" style="background:#FFF8D0;">
-          <span class="material-symbols-outlined text-[20px]" style="color:#2563EB;">inventory_2</span>
-        </div>
-        <span class="text-[10px] font-black tracking-widest uppercase" style="color:#888;">Stock Total</span>
-      </div>
-      <div class="mt-4">
-        <p class="font-black text-[34px] leading-none" style="color:#1A1A1A;" id="kpi-total">—</p>
-        <p class="text-[11px] mt-1.5 font-mono" style="color:#94A3B8;">Unidades en sistema</p>
-      </div>
-    </div>
-    <div class="kpi-card cyan exec-card p-5 rounded-md">
-      <div class="flex justify-between items-start mb-3">
-        <div class="p-1.5 rounded" style="background:#E0FFFE;">
-          <span class="material-symbols-outlined text-[20px]" style="color:#00EBFF;">check_circle</span>
-        </div>
-        <span class="text-[10px] font-black tracking-widest uppercase" style="color:#888;">Disponible</span>
-      </div>
-      <div class="mt-4">
-        <p class="font-black text-[34px] leading-none" style="color:#0891B2;" id="kpi-disponible">—</p>
-        <p class="text-[11px] mt-1.5 font-mono" style="color:#94A3B8;">Lotes vigentes</p>
-      </div>
-    </div>
-    <div class="kpi-card red exec-card p-5 rounded-md">
-      <div class="flex justify-between items-start mb-3">
-        <div class="p-1.5 rounded" style="background:#FFE8E8;">
-          <span class="material-symbols-outlined text-[20px]" style="color:#FF4C4C;">warning</span>
-        </div>
-        <span class="text-[10px] font-black tracking-widest uppercase" style="color:#888;">Vencidos</span>
-      </div>
-      <div class="mt-4">
-        <p class="font-black text-[34px] leading-none" style="color:#DC2626;" id="kpi-bajas">—</p>
-        <p class="text-[11px] mt-1.5 font-mono" style="color:#94A3B8;">Requieren acción</p>
-      </div>
-    </div>
-    <div class="kpi-card exec-card p-5 rounded-md" style="border-left:none;">
-      <div class="flex justify-between items-start mb-3">
-        <div class="p-1.5 rounded" style="background:#FFF8D0;">
-          <span class="material-symbols-outlined text-[20px]" style="color:#2563EB;">visibility</span>
-        </div>
-        <span class="text-[10px] font-black tracking-widest uppercase" style="color:#888;">Alertas</span>
-      </div>
-      <div class="mt-4">
-        <p class="font-black text-[34px] leading-none" style="color:#2563EB;" id="kpi-alertas">—</p>
-        <p class="text-[11px] mt-1.5 font-mono" style="color:#94A3B8;">Próx. a vencer (&lt;90d)</p>
-      </div>
-    </div>
+  <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+    <div><span class="font-label text-label-sm uppercase text-light-on-surface-variant block">Total hoy</span><span id="ocup-total-val" class="font-headline text-headline-md text-navy-accent tabular-nums leading-none">—</span></div>
+    <button onclick="alimentarOcupabilidad()" id="btn-alimentar-ocupabilidad" class="inline-flex items-center justify-center gap-1 px-gutter-md py-gutter-sm rounded bg-navy-accent text-on-navy-accent hover:opacity-90 font-label text-label-sm transition-opacity"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">bolt</span> Alimentar</button>
   </div>
-
-  <!-- Main Grid -->
-  <div class="grid grid-cols-12 gap-6">
-    <div class="tables-col col-span-12 lg:col-span-9 space-y-6">
-
-      <!-- TABLA SALDO -->
-      <div data-section="dashboard saldo" class="exec-card rounded-md overflow-hidden">
-        <div class="px-5 py-4 flex justify-between items-center flex-wrap gap-2" style="border-bottom:1px solid #E5E5E5;">
-          <div>
-            <h3 class="font-bold text-[15px]" style="color:#1A1A1A;">Saldo de Inventario <span class="text-[12px] font-normal ml-1" style="color:#16A34A;">● LIVE</span></h3>
-            <span class="last-update" id="last-update-saldo"></span>
-          </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <button onclick="exportCSV('saldo')" class="btn-outline-cyan flex items-center gap-1">
-              <span class="material-symbols-outlined text-[16px]">download</span><span>Exportar</span>
-            </button>
-            <!-- Buscar general -->
-            <div class="relative flex items-center">
-              <span class="material-symbols-outlined absolute left-2 text-[16px]" style="color:#94A3B8;">search</span>
-              <input id="search-saldo" oninput="debouncedFilterSaldo()" onkeydown="if(event.key==='Enter')filterSaldo()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-36" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Buscar...">
-            </div>
-            <!-- Filtro WHS -->
-            <div class="relative flex items-center">
-              <span class="material-symbols-outlined absolute left-2 text-[14px]" style="color:#94A3B8;">warehouse</span>
-              <input id="filter-whs-saldo" oninput="debouncedFilterSaldo()" onkeydown="if(event.key==='Enter')filterSaldo()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-28" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="WHS...">
-            </div>
-            <!-- Filtro Código -->
-            <div class="relative flex items-center">
-              <span class="material-symbols-outlined absolute left-2 text-[14px]" style="color:#94A3B8;">qr_code</span>
-              <input id="filter-codigo-saldo" oninput="debouncedFilterSaldo()" onkeydown="if(event.key==='Enter')filterSaldo()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-28" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Cód1, Cód2...">
-            </div>
-            <!-- Filtro Lote -->
-            <div class="relative flex items-center">
-              <span class="material-symbols-outlined absolute left-2 text-[14px]" style="color:#94A3B8;">tag</span>
-              <input id="filter-lote-saldo" oninput="debouncedFilterSaldo()" onkeydown="if(event.key==='Enter')filterSaldo()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-28" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Lote...">
-            </div>
-            <!-- Filtro EAN -->
-            <div class="relative flex items-center">
-              <span class="material-symbols-outlined absolute left-2 text-[14px]" style="color:#94A3B8;">barcode_scanner</span>
-              <input id="filter-ean-saldo" oninput="debouncedFilterSaldo()" onkeydown="if(event.key==='Enter')filterSaldo()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-36" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="EAN 13/14...">
-            </div>
-            <button onclick="filterSaldo()" class="btn-primary flex items-center gap-1 whitespace-nowrap">
-              <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar
-            </button>
-            <button onclick="clearFilterSaldo()" class="btn-ghost flex items-center gap-1 whitespace-nowrap">
-              <span class="material-symbols-outlined text-[16px]">close</span> Limpiar
-            </button>
-            <button onclick="loadSaldo()" id="btn-saldo" class="flex items-center gap-1 font-bold text-[12px] whitespace-nowrap transition-colors" style="color:#2563EB;">
-              <span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar
-            </button>
-            <button onclick="descargarPlantillaSaldo()" id="btn-descargar-plantilla" class="btn-outline-cyan flex items-center gap-1 whitespace-nowrap" style="border-color:#666;color:#666;">
-              <span class="material-symbols-outlined text-[16px]">download</span><span>Descargar Plantilla</span>
-            </button>
-            <input type="file" id="input-plantilla-saldo" accept=".xlsx,.xls,.csv" class="hidden" onchange="cargarPlantillaSaldo(event)">
-            <button onclick="document.getElementById('input-plantilla-saldo').click()" id="btn-plantilla-saldo" class="btn-outline-cyan flex items-center gap-1 whitespace-nowrap" style="border-color:#2563EB;color:#2563EB;">
-              <span class="material-symbols-outlined text-[16px]">upload_file</span><span>Cargar Plantilla</span>
-            </button>
-          </div>
-        </div>
-        <div id="saldo-scroll-inner" class="saldo-scroll overflow-y-auto max-h-[400px] custom-scrollbar" style="will-change:transform">
-          <table class="w-full border-collapse" style="border:1px solid #E5E5E5;">
-            <thead>
-              <tr class="">
-                <th class="font-table-header text-table-header px-3 py-2 text-center w-8" style="border:1px solid #E0E0E0;"><input type="checkbox" id="chk-all-saldo" onchange="toggleAllCheck('tbody-saldo',this.checked)" class="w-4 h-4 accent-blue-200 cursor-pointer"></th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">CODIGO</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">DESCRIPCION</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E5E5E5;">EAN 13 / 14</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">WHS</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">UBICACION</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">LOTE BPCS</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">LOTE</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">EXPIRA</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">CANTIDAD</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">ESTADO</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-saldo">
-              <tr class="loading-row"><td colspan="10"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Cargando datos desde Google Sheets...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- TABLA MOVIMIENTOS -->
-      <div data-section="dashboard movimiento" class="exec-card rounded-md overflow-hidden">
-        <div class="px-5 py-4 flex justify-between items-center flex-wrap gap-2" style="border-bottom:1px solid #E5E5E5;">
-          <div>
-            <h3 class="font-bold text-[15px]" style="color:#1A1A1A;">Movimientos</h3>
-            <span class="last-update" id="last-update-mov"></span>
-          </div>
-          <div class="flex items-center gap-3 flex-wrap justify-end">
-            <div class="flex items-center gap-2">
-              <label class="text-[12px]" style="color:#666;">Desde:</label>
-              <input id="fecha-desde" class="font-label-data text-[12px] rounded-md px-2 py-1 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;color-scheme:light;" type="date">
-            </div>
-            <div class="flex items-center gap-2">
-              <label class="text-[12px]" style="color:#666;">Hasta:</label>
-              <input id="fecha-hasta" class="font-label-data text-[12px] rounded-md px-2 py-1 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;color-scheme:light;" type="date">
-            </div>
-            <button onclick="exportCSV('mov')" class="btn-outline-cyan flex items-center gap-1">
-              <span class="material-symbols-outlined text-[16px]">download</span><span>Exportar</span>
-            </button>
-            <button onclick="exportMovTRFMAS()" class="btn-ghost flex items-center gap-1 whitespace-nowrap" style="border-color:#D97706;color:#D97706;">
-              <span class="material-symbols-outlined text-[16px]">table_view</span><span>TRFMAS</span>
-            </button>
-            <div class="flex items-center gap-2">
-              <label class="text-[12px]" style="color:#666;">Estado:</label>
-              <select id="filter-comentario-mov" onchange="filterMov()" class="font-label-data text-[12px] rounded-md px-2 py-1 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;">
-                <option value="">Todos</option>
-                <option value="pendiente">Pendiente</option>
-                <option value="trasladado">Trasladado</option>
-              </select>
-            </div>
-            <div class="relative flex items-center">
-              <span class="material-symbols-outlined absolute left-2 text-[16px]" style="color:#94A3B8;">search</span>
-              <input id="search-mov" oninput="debouncedFilterMov()" onkeydown="if(event.key==='Enter')filterMov()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-40" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Buscar...">
-            </div>
-            <button onclick="filterMov()" class="btn-primary flex items-center gap-1 whitespace-nowrap">
-              <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar
-            </button>
-            <button onclick="clearFilterMov()" class="btn-ghost flex items-center gap-1 whitespace-nowrap">
-              <span class="material-symbols-outlined text-[16px]">close</span> Limpiar
-            </button>
-            <button onclick="loadMov()" id="btn-mov" class="flex items-center gap-1 font-bold text-[12px] whitespace-nowrap transition-colors" style="color:#2563EB;">
-              <span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar
-            </button>
-          </div>
-        </div>
-        <div id="mov-scroll-inner" class="mov-scroll overflow-y-auto max-h-[400px] custom-scrollbar" style="will-change:transform">
-          <table class="w-full border-collapse" style="border:1px solid #E5E5E5;">
-            <thead>
-              <tr class="">
-                <th class="font-table-header text-table-header px-3 py-2 text-center w-8" style="border:1px solid #E0E0E0;"><input type="checkbox" id="chk-all-mov" onchange="toggleAllCheck('tbody-mov',this.checked)" class="w-4 h-4 accent-blue-200 cursor-pointer"></th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">FECHA / HORA</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">CODIGO</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">LOTE BPCS</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">UBIC. ORIGEN</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">UBIC. DESTINO</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">CANTIDAD</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">USUARIO</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">ESTADO</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-mov">
-              <tr class="loading-row"><td colspan="9"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Cargando datos desde Google Sheets...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- TABLA ALERTAS -->
-      <div data-section="dashboard saldo" class="exec-card rounded-md overflow-hidden">
-        <div class="px-5 py-4 flex justify-between items-center flex-wrap gap-2" style="border-bottom:1px solid #E5E5E5;">
-          <div class="flex items-center gap-3">
-            <span class="material-symbols-outlined" style="color:#2563EB;">notification_important</span>
-            <div>
-              <h3 class="font-bold text-[15px]" style="color:#1A1A1A;">Alertas de Vencimiento Criticas</h3>
-              <span class="last-update" id="last-update-alertas"></span>
-            </div>
-          </div>
-          <div class="flex items-center gap-3 flex-wrap">
-            <button onclick="exportCSV('alertas')" class="btn-outline-cyan flex items-center gap-1">
-              <span class="material-symbols-outlined text-[16px]">download</span><span>Exportar</span>
-            </button>
-            <div class="relative flex items-center">
-              <span class="material-symbols-outlined absolute left-2 text-[16px]" style="color:#94A3B8;">warehouse</span>
-              <input id="filter-whs-alertas" onkeydown="if(event.key==='Enter')filterAlertas()" oninput="debouncedFilterAlertas()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-28" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="WHS...">
-            </div>
-            <div class="relative flex items-center">
-              <span class="material-symbols-outlined absolute left-2 text-[16px]" style="color:#94A3B8;">search</span>
-              <input id="search-alertas" onkeydown="if(event.key==='Enter')filterAlertas()" oninput="debouncedFilterAlertas()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-40" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Buscar...">
-            </div>
-            <button onclick="filterAlertas()" class="btn-primary flex items-center gap-1 whitespace-nowrap">
-              <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar
-            </button>
-            <button onclick="clearFilterAlertas()" class="btn-ghost flex items-center gap-1 whitespace-nowrap">
-              <span class="material-symbols-outlined text-[16px]">close</span> Limpiar
-            </button>
-            <button onclick="loadSaldo()" id="btn-alertas" class="flex items-center gap-1 font-bold text-[12px] whitespace-nowrap transition-colors" style="color:#2563EB;">
-              <span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar
-            </button>
-          </div>
-        </div>
-        <div class="overflow-y-auto max-h-[400px] custom-scrollbar">
-          <table class="w-full border-collapse" style="border:1px solid #E5E5E5;">
-            <thead>
-              <tr class="">
-                <th class="font-table-header text-table-header px-3 py-2 text-center w-8" style="border:1px solid #E0E0E0;"><input type="checkbox" id="chk-all-alertas" onchange="toggleAllCheck('tbody-alertas',this.checked)" class="w-4 h-4 accent-blue-200 cursor-pointer"></th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">CODIGO</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">DESCRIPCION</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">LOTE</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">WHS</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">UBICACION</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">CANTIDAD</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">FECHA VENCE</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">DIAS REST.</th>
-                <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">ESTADO</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-alertas">
-              <tr class="loading-row"><td colspan="9"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Cargando...</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- Right Column -->
-    <div data-section="dashboard" class="col-span-12 lg:col-span-3 space-y-8">
-      <div class="exec-card p-5 rounded-md">
-        <h3 class="font-bold text-[15px] mb-4" style="color:#1A1A1A;">Estado de Lotes</h3>
-        <div class="relative w-36 h-36 mx-auto mb-6">
-          <canvas id="donut-chart" width="144" height="144"></canvas>
-          <div class="absolute inset-4 rounded-full flex flex-col items-center justify-center pointer-events-none" style="background:#FFFFFF;">
-            <span class="font-black text-[20px]" style="color:#1A1A1A;" id="donut-pct">—</span>
-            <span class="text-[10px] font-mono" style="color:#94A3B8;">Vigentes</span>
-          </div>
-        </div>
-        <div class="space-y-2">
-          <div class="flex items-center justify-between text-[13px]" style="color:#1A1A1A;">
-            <div class="flex items-center gap-2"><div class="w-2.5 h-2.5 rounded-full" style="background:#2563EB;"></div><span>Vigentes</span></div>
-            <span class="font-label-data" style="color:#2563EB;" id="legend-vigentes">—</span>
-          </div>
-          <div class="flex items-center justify-between text-[13px]" style="color:#1A1A1A;">
-            <div class="flex items-center gap-2"><div class="w-2.5 h-2.5 rounded-full" style="background:#00EBFF;"></div><span>Por Vencer</span></div>
-            <span class="font-label-data" style="color:#0891B2;" id="legend-cercanos">—</span>
-          </div>
-          <div class="flex items-center justify-between text-[13px]" style="color:#1A1A1A;">
-            <div class="flex items-center gap-2"><div class="w-2.5 h-2.5 rounded-full" style="background:#FF4C4C;"></div><span>Vencidos</span></div>
-            <span class="font-label-data" style="color:#DC2626;" id="legend-vencidos">—</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Consulta Rápida de Lote -->
-      <div class="exec-card p-5 rounded-md">
-        <h3 class="font-bold text-[15px] mb-4" style="color:#1A1A1A;">Consulta Rápida de Lote</h3>
-        <div class="relative flex items-center mb-3">
-          <span class="material-symbols-outlined absolute left-3 text-[16px]" style="color:#94A3B8;">search</span>
-          <input id="lote-query" onkeydown="if(event.key==='Enter')buscarLote()" class="w-full font-label-data text-[13px] rounded-md pl-9 pr-3 py-2 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Digite Lote BPCS...">
-        </div>
-        <button onclick="buscarLote()" class="w-full btn-primary flex items-center justify-center gap-1 mb-3 rounded-md">
-          <span class="material-symbols-outlined text-[16px]">manage_search</span> Buscar
-        </button>
-        <!-- Encabezado info del lote (aparece tras búsqueda) -->
-        <div id="lote-header" class="hidden mb-3 pb-3" style="border-bottom:1px solid #E5E5E5;">
-          <p class="font-label-data text-[11px] uppercase tracking-wide mb-1" style="color:#94A3B8;">Producto</p>
-          <p class="text-[13px] font-bold leading-tight" style="color:#1A1A1A;" id="lote-desc-val">—</p>
-          <div class="flex gap-4 mt-2">
-            <div>
-              <p class="font-table-header text-table-header" style="color:#94A3B8;">LOTE FÍSICO</p>
-              <p class="font-label-data text-[13px] font-bold" style="color:#1A1A1A;" id="lote-fisico-val">—</p>
-            </div>
-            <div>
-              <p class="font-table-header text-table-header" style="color:#94A3B8;">EXPIRACIÓN</p>
-              <p class="font-label-data text-[13px] font-bold" id="lote-expira-val">—</p>
-            </div>
-            <div>
-              <p class="font-table-header text-table-header" style="color:#94A3B8;">ESTADO</p>
-              <p id="lote-estado-val" class="mt-0.5">—</p>
-            </div>
-          </div>
-        </div>
-        <!-- Tabla de ubicaciones -->
-        <div id="lote-tabla" class="hidden">
-          <p class="font-table-header text-table-header mb-2" style="color:#94A3B8;">UBICACIONES (<span id="lote-count">0</span>)</p>
-          <div class="overflow-y-auto max-h-48 custom-scrollbar rounded" style="border:1px solid #E5E5E5;">
-            <table class="w-full border-collapse text-[11px]">
-              <thead>
-                <tr class="">
-                  <th class="px-2 py-1.5 text-left font-bold tracking-wide">UBIC.</th>
-                  <th class="px-2 py-1.5 text-left font-bold tracking-wide">WHS</th>
-                  <th class="px-2 py-1.5 text-right font-bold tracking-wide">CANT.</th>
-                </tr>
-              </thead>
-              <tbody id="lote-tbody"></tbody>
-            </table>
-          </div>
-          <div class="flex justify-between items-center mt-2 pt-2" style="border-top:1px solid #E5E5E5;">
-            <span class="font-table-header text-table-header" style="color:#94A3B8;">TOTAL</span>
-            <span class="font-label-data text-[13px] font-bold" style="color:#2563EB;" id="lote-total">—</span>
-          </div>
-        </div>
-        <p id="lote-msg" class="text-[12px] mt-1 hidden" style="color:#888;"></p>
-      </div>
-
-      <!-- Ocupabilidad -->
-      <div class="exec-card p-5 rounded-md">
-        <div class="flex items-center justify-between mb-1">
-          <h3 class="font-bold text-[15px]" style="color:#1A1A1A;">Ocupabilidad</h3>
-          <span class="font-label-data text-[12px] font-bold" style="color:#2563EB;" id="ocup-fecha-hoy">—</span>
-        </div>
-        <p class="font-table-header text-table-header mb-3" style="color:#94A3B8;">NAVE 2 · LURIN</p>
-
-        <div class="space-y-2 mb-4">
-          <div class="flex items-center justify-between text-[13px]" style="color:#1A1A1A;">
-            <span>Ubicaciones ocupadas</span>
-            <span class="font-label-data font-bold" id="ocup-alturas-val">—</span>
-          </div>
-          <div class="flex items-center justify-between text-[13px]" style="color:#1A1A1A;">
-            <span>Anaqueles / piso</span>
-            <span class="font-label-data font-bold" id="ocup-piso-val">36</span>
-          </div>
-          <div class="flex justify-between items-center mt-2 pt-2" style="border-top:1px solid #E5E5E5;">
-            <span class="font-table-header text-table-header" style="color:#94A3B8;">TOTAL A REGISTRAR HOY</span>
-            <span class="font-label-data text-[16px] font-bold" style="color:#2563EB;" id="ocup-total-val">—</span>
-          </div>
-        </div>
-
-        <button onclick="alimentarOcupabilidad()" id="btn-alimentar-ocupabilidad" class="w-full btn-primary flex items-center justify-center gap-1 rounded-md">
-          <span class="material-symbols-outlined text-[16px]">bolt</span> Alimentar
-        </button>
-        <p id="ocup-msg" class="text-[12px] mt-2"></p>
-      </div>
-
-    </div>
+  <p id="ocup-msg" class="font-body text-body-sm empty:hidden"></p>
+</div>
+</div>
+</section>
+  <div class="grid grid-cols-12 gap-gutter-lg items-start"><div class="tables-col col-span-12 flex flex-col gap-gutter-lg">
+<section data-section="dashboard saldo" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+  <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+    <div class="flex items-center gap-gutter-sm"><div>
+      <div class="flex items-center gap-gutter-sm"><h3 class="font-title text-title-md text-light-on-surface">Saldo de Inventario</h3><span class="font-label text-label-sm uppercase text-success">● En vivo</span></div>
+      <span id="last-update-saldo" class="font-label text-label-data text-light-on-surface-variant"></span></div></div>
+    <div class="flex items-center gap-gutter-sm flex-wrap justify-end"><button onclick="exportCSV('saldo')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span><span>Exportar</span></button><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-2 text-[15px] text-light-on-surface-variant pointer-events-none">search</span><input id="search-saldo" oninput="debouncedFilterSaldo()" onkeydown="if(event.key==='Enter')filterSaldo()" class="w-32 rounded border border-light-outline-variant bg-light-surface-container-lowest pl-7 pr-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent" placeholder="Buscar..."></div><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-2 text-[15px] text-light-on-surface-variant pointer-events-none">warehouse</span><input id="filter-whs-saldo" oninput="debouncedFilterSaldo()" onkeydown="if(event.key==='Enter')filterSaldo()" class="w-24 rounded border border-light-outline-variant bg-light-surface-container-lowest pl-7 pr-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent" placeholder="WHS..."></div><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-2 text-[15px] text-light-on-surface-variant pointer-events-none">qr_code</span><input id="filter-codigo-saldo" oninput="debouncedFilterSaldo()" onkeydown="if(event.key==='Enter')filterSaldo()" class="w-28 rounded border border-light-outline-variant bg-light-surface-container-lowest pl-7 pr-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent" placeholder="Cód1, Cód2..."></div><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-2 text-[15px] text-light-on-surface-variant pointer-events-none">tag</span><input id="filter-lote-saldo" oninput="debouncedFilterSaldo()" onkeydown="if(event.key==='Enter')filterSaldo()" class="w-24 rounded border border-light-outline-variant bg-light-surface-container-lowest pl-7 pr-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent" placeholder="Lote..."></div><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-2 text-[15px] text-light-on-surface-variant pointer-events-none">barcode_scanner</span><input id="filter-ean-saldo" oninput="debouncedFilterSaldo()" onkeydown="if(event.key==='Enter')filterSaldo()" class="w-32 rounded border border-light-outline-variant bg-light-surface-container-lowest pl-7 pr-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent" placeholder="EAN 13/14..."></div><button onclick="filterSaldo()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-navy-accent text-on-navy-accent hover:opacity-90 font-label text-label-sm transition-opacity"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">filter_alt</span> Filtrar</button><button onclick="clearFilterSaldo()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span> Limpiar</button><button onclick="loadSaldo()" id="btn-saldo" class="inline-flex items-center gap-1 px-2 py-1.5 rounded text-navy-accent hover:bg-light-primary-container font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">refresh</span> Actualizar</button><button onclick="descargarPlantillaSaldo()" id="btn-descargar-plantilla" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span><span>Plantilla</span></button><input type="file" id="input-plantilla-saldo" accept=".xlsx,.xls,.csv" class="hidden" onchange="cargarPlantillaSaldo(event)"><button onclick="document.getElementById('input-plantilla-saldo').click()" id="btn-plantilla-saldo" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-navy-accent text-navy-accent hover:bg-light-primary-container font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">upload_file</span><span>Cargar</span></button></div>
   </div>
-
-  <!-- SECCIÓN REPORTE DE BAJAS -->
-  <div data-section="bajas">
-    <div class="exec-card rounded-md overflow-hidden">
-      <div class="px-5 py-4 flex justify-between items-center flex-wrap gap-3" style="border-bottom:1px solid #E5E5E5;">
-        <div>
-          <h3 class="font-bold text-[15px]" style="color:#1A1A1A;">Reporte de Bajas</h3>
-          <span class="last-update" id="last-update-bajas"></span>
-        </div>
-        <div class="flex items-center gap-3 flex-wrap">
-          <div class="flex items-center gap-2">
-            <label class="text-[12px]" style="color:#666;">Desde:</label>
-            <input id="bajas-desde" type="date" class="font-label-data text-[12px] rounded-md px-2 py-1 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;color-scheme:light;">
-          </div>
-          <div class="flex items-center gap-2">
-            <label class="text-[12px]" style="color:#666;">Hasta:</label>
-            <input id="bajas-hasta" type="date" class="font-label-data text-[12px] rounded-md px-2 py-1 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;color-scheme:light;">
-          </div>
-          <button onclick="exportCSV('bajas')" class="btn-outline-cyan flex items-center gap-1">
-            <span class="material-symbols-outlined text-[16px]">download</span><span>Exportar</span>
-          </button>
-          <div class="relative flex items-center">
-            <span class="material-symbols-outlined absolute left-2 text-[16px]" style="color:#94A3B8;">place</span>
-            <input id="filter-destino-bajas" oninput="debouncedFilterBajas()" onkeydown="if(event.key==='Enter')filterBajas()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-32" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Ubic. Destino...">
-          </div>
-          <div class="relative flex items-center">
-            <span class="material-symbols-outlined absolute left-2 text-[16px]" style="color:#94A3B8;">search</span>
-            <input id="search-bajas" oninput="debouncedFilterBajas()" onkeydown="if(event.key==='Enter')filterBajas()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-40" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Buscar...">
-          </div>
-          <button onclick="filterBajas()" class="btn-primary flex items-center gap-1 whitespace-nowrap">
-            <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar
-          </button>
-          <button onclick="clearFilterBajas()" class="btn-ghost flex items-center gap-1 whitespace-nowrap">
-            <span class="material-symbols-outlined text-[16px]">close</span> Limpiar
-          </button>
-          <button onclick="loadBajas()" id="btn-bajas" class="flex items-center gap-1 font-bold text-[12px] whitespace-nowrap transition-colors" style="color:#2563EB;">
-            <span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar
-          </button>
-        </div>
-      </div>
-      <div id="bajas-scroll-inner" class="overflow-y-auto max-h-[calc(100vh-280px)] custom-scrollbar" style="will-change:transform">
-        <table class="w-full border-collapse" style="border:1px solid #E5E5E5;">
-          <thead>
-            <tr class="">
-              <th class="font-table-header text-table-header px-3 py-2 text-center w-8" style="border:1px solid #E0E0E0;"><input type="checkbox" id="chk-all-bajas" onchange="toggleAllCheck('tbody-bajas',this.checked)" class="w-4 h-4 accent-blue-200 cursor-pointer"></th>
-              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">FECHA</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">CODIGO</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-center " style="border:1px solid #E5E5E5;">DESCRIPCION</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">EAN13</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">LOTE</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">EXPIRA</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">CANTIDAD</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">BODEGA</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">UBIC. ORIGEN</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">UBIC. DESTINO</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">ESTATUS</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">USUARIO</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-bajas">
-            <tr class="loading-row"><td colspan="12"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Cargando datos desde Google Sheets...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+  <div id="saldo-scroll-inner" class="saldo-scroll max-h-[380px] overflow-y-auto custom-scrollbar"><table class="w-full border-collapse"><thead><tr><th class="font-table text-table-header uppercase px-3 py-2.5 text-center w-8"><input type="checkbox" id="chk-all-saldo" onchange="toggleAllCheck('tbody-saldo',this.checked)" class="w-4 h-4 rounded-sm border-light-outline text-navy-accent cursor-pointer"></th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Código</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left">Descripción</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">EAN 13 / 14</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left">WHS</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left">Ubicación</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Lote BPCS</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left">Lote</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left">Expira</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-right">Cantidad</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-center">Estado</th></tr></thead><tbody id="tbody-saldo" class="font-body text-body-md"><tr class="loading-row"><td colspan="11"><span class="material-symbols-outlined spin mr-2">sync</span>Cargando datos desde Google Sheets...</td></tr></tbody></table></div>
+</section>
+<section data-section="dashboard movimiento" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+  <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+    <div class="flex items-center gap-gutter-sm"><div>
+      <div class="flex items-center gap-gutter-sm"><h3 class="font-title text-title-md text-light-on-surface">Movimientos</h3></div>
+      <span id="last-update-mov" class="font-label text-label-data text-light-on-surface-variant"></span></div></div>
+    <div class="flex items-center gap-gutter-sm flex-wrap justify-end"><div class="flex items-center gap-1.5"><label class="font-body text-body-sm text-light-on-surface-variant" for="fecha-desde">Desde:</label><input id="fecha-desde" type="date" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent"></div><div class="flex items-center gap-1.5"><label class="font-body text-body-sm text-light-on-surface-variant" for="fecha-hasta">Hasta:</label><input id="fecha-hasta" type="date" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent"></div><button onclick="exportCSV('mov')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span><span>Exportar</span></button><button onclick="exportMovTRFMAS()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-warning text-warning hover:bg-warning-container font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">table_view</span><span>TRFMAS</span></button><select id="filter-comentario-mov" onchange="filterMov()" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent"><option value="">Estado: Todos</option><option value="pendiente">Pendiente</option><option value="trasladado">Trasladado</option></select><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-2 text-[15px] text-light-on-surface-variant pointer-events-none">search</span><input id="search-mov" oninput="debouncedFilterMov()" onkeydown="if(event.key==='Enter')filterMov()" class="w-36 rounded border border-light-outline-variant bg-light-surface-container-lowest pl-7 pr-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent" placeholder="Buscar..."></div><button onclick="filterMov()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-navy-accent text-on-navy-accent hover:opacity-90 font-label text-label-sm transition-opacity"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">filter_alt</span> Filtrar</button><button onclick="clearFilterMov()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span> Limpiar</button><button onclick="loadMov()" id="btn-mov" class="inline-flex items-center gap-1 px-2 py-1.5 rounded text-navy-accent hover:bg-light-primary-container font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">refresh</span> Actualizar</button></div>
   </div>
-
-  <!-- SECCIÓN MAESTRA DE ARTÍCULOS -->
-  <div data-section="articulos">
-    <div class="exec-card rounded-md overflow-hidden">
-      <div class="px-5 py-4 flex justify-between items-center flex-wrap gap-3" style="border-bottom:1px solid #E5E5E5;">
-        <div>
-          <h3 class="font-bold text-[15px]" style="color:#1A1A1A;">Maestra de Artículos</h3>
-          <span class="last-update" id="last-update-articulos"></span>
-        </div>
-        <div class="flex items-center gap-3 flex-wrap">
-          <button onclick="exportCSV('articulos')" class="btn-outline-cyan flex items-center gap-1">
-            <span class="material-symbols-outlined text-[16px]">download</span><span>Exportar</span>
-          </button>
-          <select id="filter-estado-articulos" onchange="filterArticulos()" class="font-label-data text-[12px] rounded-md px-2 py-1 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;">
-            <option value="">Estado: Todos</option>
-            <option value="activo">Activo</option>
-            <option value="inactivo">Inactivo</option>
-          </select>
-          <div class="relative flex items-center">
-            <span class="material-symbols-outlined absolute left-2 text-[16px]" style="color:#AAA;">search</span>
-            <input id="search-articulos" oninput="debouncedFilterArticulos()" onkeydown="if(event.key==='Enter')filterArticulos()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-48" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Buscar código, descripción...">
-          </div>
-          <button onclick="filterArticulos()" class="btn-primary flex items-center gap-1 whitespace-nowrap">
-            <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar
-          </button>
-          <button onclick="clearFilterArticulos()" class="btn-ghost flex items-center gap-1 whitespace-nowrap">
-            <span class="material-symbols-outlined text-[16px]">close</span> Limpiar
-          </button>
-          <button onclick="loadArticulos()" id="btn-articulos" class="flex items-center gap-1 font-bold text-[12px] whitespace-nowrap transition-colors" style="color:#2563EB;">
-            <span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar
-          </button>
-          <button onclick="descargarPlantillaArticulos()" id="btn-descargar-plantilla-art" class="btn-outline-cyan flex items-center gap-1 whitespace-nowrap" style="border-color:#666;color:#666;">
-            <span class="material-symbols-outlined text-[16px]">download</span><span>Descargar Plantilla</span>
-          </button>
-          <input type="file" id="input-plantilla-articulos" accept=".xlsx,.xls,.csv" class="hidden" onchange="cargarPlantillaArticulos(event)">
-          <button onclick="document.getElementById('input-plantilla-articulos').click()" id="btn-plantilla-articulos" class="btn-outline-cyan flex items-center gap-1 whitespace-nowrap" style="border-color:#2563EB;color:#2563EB;">
-            <span class="material-symbols-outlined text-[16px]">upload_file</span><span>Cargar Plantilla</span>
-          </button>
-        </div>
-      </div>
-      <div class="overflow-y-auto max-h-[calc(100vh-280px)] custom-scrollbar" style="will-change:transform">
-        <table class="w-full border-collapse" style="border:1px solid #E5E5E5;">
-          <thead>
-            <tr>
-              <th class="font-table-header text-table-header px-3 py-2 text-center w-8" style="border:1px solid #E0E0E0;"><input type="checkbox" id="chk-all-articulos" onchange="toggleAllCheck('tbody-articulos',this.checked)" class="w-4 h-4 accent-blue-600 cursor-pointer"></th>
-              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">CÓDIGO</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">CÓDIGO BPCS</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-left" style="border:1px solid #E0E0E0;">DESCRIPCIÓN</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">EAN 13</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">EAN 14</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">ESTADO COD.</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-articulos">
-            <tr class="loading-row"><td colspan="7"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Cargando datos desde Google Sheets...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+  <div id="mov-scroll-inner" class="mov-scroll max-h-[380px] overflow-y-auto custom-scrollbar"><table class="w-full border-collapse"><thead><tr><th class="font-table text-table-header uppercase px-3 py-2.5 text-center w-8"><input type="checkbox" id="chk-all-mov" onchange="toggleAllCheck('tbody-mov',this.checked)" class="w-4 h-4 rounded-sm border-light-outline text-navy-accent cursor-pointer"></th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Fecha / Hora</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left">Código</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Lote BPCS</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Ubic. Origen</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Ubic. Destino</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-right">Cantidad</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left">Usuario</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-center">Estado</th></tr></thead><tbody id="tbody-mov" class="font-body text-body-md"><tr class="loading-row"><td colspan="9"><span class="material-symbols-outlined spin mr-2">sync</span>Cargando datos desde Google Sheets...</td></tr></tbody></table></div>
+</section>
+<section data-section="dashboard saldo" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+  <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+    <div class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px] text-light-error" aria-hidden="true">notification_important</span><div>
+      <div class="flex items-center gap-gutter-sm"><h3 class="font-title text-title-md text-light-on-surface">Alertas de Vencimiento Críticas</h3></div>
+      <span id="last-update-alertas" class="font-label text-label-data text-light-on-surface-variant"></span></div></div>
+    <div class="flex items-center gap-gutter-sm flex-wrap justify-end"><button onclick="exportCSV('alertas')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span><span>Exportar</span></button><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-2 text-[15px] text-light-on-surface-variant pointer-events-none">warehouse</span><input id="filter-whs-alertas" oninput="debouncedFilterAlertas()" onkeydown="if(event.key==='Enter')filterAlertas()" class="w-24 rounded border border-light-outline-variant bg-light-surface-container-lowest pl-7 pr-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent" placeholder="WHS..."></div><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-2 text-[15px] text-light-on-surface-variant pointer-events-none">search</span><input id="search-alertas" oninput="debouncedFilterAlertas()" onkeydown="if(event.key==='Enter')filterAlertas()" class="w-36 rounded border border-light-outline-variant bg-light-surface-container-lowest pl-7 pr-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent" placeholder="Buscar..."></div><button onclick="filterAlertas()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-navy-accent text-on-navy-accent hover:opacity-90 font-label text-label-sm transition-opacity"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">filter_alt</span> Filtrar</button><button onclick="clearFilterAlertas()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span> Limpiar</button><button onclick="loadSaldo()" id="btn-alertas" class="inline-flex items-center gap-1 px-2 py-1.5 rounded text-navy-accent hover:bg-light-primary-container font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">refresh</span> Actualizar</button></div>
   </div>
-
-  <!-- SECCIÓN MAESTRA DE ANAQUELES -->
-  <div data-section="anaqueles">
-    <div class="exec-card rounded-md overflow-hidden">
-      <div class="px-5 py-4 flex justify-between items-center flex-wrap gap-3" style="border-bottom:1px solid #E5E5E5;">
-        <div>
-          <h3 class="font-bold text-[15px]" style="color:#1A1A1A;">Maestra de Anaqueles</h3>
-          <span class="last-update" id="last-update-anaqueles"></span>
-        </div>
-        <div class="flex items-center gap-3 flex-wrap">
-          <button onclick="exportCSV('anaqueles')" class="btn-outline-cyan flex items-center gap-1">
-            <span class="material-symbols-outlined text-[16px]">download</span><span>Exportar</span>
-          </button>
-          <div class="relative flex items-center">
-            <span class="material-symbols-outlined absolute left-2 text-[16px]" style="color:#AAA;">warehouse</span>
-            <input id="filter-whs-anaqueles" oninput="debouncedFilterAnaqueles()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-28" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Bodega...">
-          </div>
-          <div class="relative flex items-center">
-            <span class="material-symbols-outlined absolute left-2 text-[16px]" style="color:#AAA;">search</span>
-            <input id="search-anaqueles" oninput="debouncedFilterAnaqueles()" onkeydown="if(event.key==='Enter')filterAnaqueles()" class="font-label-data text-[12px] rounded-md pl-7 pr-2 py-1 outline-none w-40" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;" placeholder="Buscar ubicación...">
-          </div>
-          <button onclick="filterAnaqueles()" class="btn-primary flex items-center gap-1 whitespace-nowrap">
-            <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar
-          </button>
-          <select id="filter-estatus-anaqueles" onchange="filterAnaqueles()" class="font-label-data text-[12px] rounded-md px-2 py-1 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;">
-            <option value="">Estatus: Todos</option>
-            <option value="disponible">Disponible</option>
-            <option value="ocupado">Ocupado</option>
-          </select>
-          <select id="filter-tipo-anaqueles" onchange="filterAnaqueles()" class="font-label-data text-[12px] rounded-md px-2 py-1 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;">
-            <option value="">Tipo: Todos</option>
-            <option value="BIN">BIN</option>
-            <option value="ANAQUEL">ANAQUEL</option>
-            <option value="ALTURA">ALTURA</option>
-          </select>
-          <button onclick="clearFilterAnaqueles()" class="btn-ghost flex items-center gap-1 whitespace-nowrap">
-            <span class="material-symbols-outlined text-[16px]">close</span> Limpiar
-          </button>
-          <button onclick="loadAnaqueles()" id="btn-anaqueles" class="flex items-center gap-1 font-bold text-[12px] whitespace-nowrap transition-colors" style="color:#2563EB;">
-            <span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar
-          </button>
-        </div>
-      </div>
-      <div class="px-5 pt-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div class="rounded-md p-3" style="background:#F8FAFC;border:1px solid #E5E5E5;">
-          <div class="font-label-data text-[11px] font-bold flex items-center gap-1" style="color:#707978;"><span class="material-symbols-outlined text-[16px]">inventory_2</span>BINES</div>
-          <div class="flex items-center gap-4 mt-1">
-            <span class="text-[14px]" style="color:#1A1A1A;"><b id="kpi-bin-disp" style="color:#15803D;">—</b> Disponibles</span>
-            <span class="text-[14px]" style="color:#1A1A1A;"><b id="kpi-bin-ocup" style="color:#B91C1C;">—</b> Ocupados</span>
-          </div>
-        </div>
-        <div class="rounded-md p-3" style="background:#F8FAFC;border:1px solid #E5E5E5;">
-          <div class="font-label-data text-[11px] font-bold flex items-center gap-1" style="color:#707978;"><span class="material-symbols-outlined text-[16px]">shelves</span>ANAQUEL</div>
-          <div class="flex items-center gap-4 mt-1">
-            <span class="text-[14px]" style="color:#1A1A1A;"><b id="kpi-anaquel-disp" style="color:#15803D;">—</b> Disponibles</span>
-            <span class="text-[14px]" style="color:#1A1A1A;"><b id="kpi-anaquel-ocup" style="color:#B91C1C;">—</b> Ocupados</span>
-          </div>
-        </div>
-        <div class="rounded-md p-3" style="background:#F8FAFC;border:1px solid #E5E5E5;">
-          <div class="font-label-data text-[11px] font-bold flex items-center gap-1" style="color:#707978;"><span class="material-symbols-outlined text-[16px]">height</span>ALTURA</div>
-          <div class="flex items-center gap-4 mt-1">
-            <span class="text-[14px]" style="color:#1A1A1A;"><b id="kpi-altura-disp" style="color:#15803D;">—</b> Disponibles</span>
-            <span class="text-[14px]" style="color:#1A1A1A;"><b id="kpi-altura-ocup" style="color:#B91C1C;">—</b> Ocupados</span>
-          </div>
-        </div>
-      </div>
-      <div class="overflow-y-auto max-h-[calc(100vh-280px)] custom-scrollbar" style="will-change:transform">
-        <table class="w-full border-collapse" style="border:1px solid #E5E5E5;">
-          <thead>
-            <tr>
-              <th class="font-table-header text-table-header px-3 py-2 text-center w-8" style="border:1px solid #E0E0E0;"><input type="checkbox" id="chk-all-anaqueles" onchange="toggleAllCheck('tbody-anaqueles',this.checked)" class="w-4 h-4 accent-blue-600 cursor-pointer"></th>
-              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">TIPO</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">BODEGA</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">RACK</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">POSICIÓN</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">NIVEL</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">UBICACIÓN</th>
-              <th class="font-table-header text-table-header px-3 py-2 text-center whitespace-nowrap" style="border:1px solid #E0E0E0;">ESTATUS</th>
-            </tr>
-          </thead>
-          <tbody id="tbody-anaqueles">
-            <tr class="loading-row"><td colspan="8"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Cargando datos desde Google Sheets...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+  <div class="max-h-[380px] overflow-y-auto custom-scrollbar"><table class="w-full border-collapse"><thead><tr><th class="font-table text-table-header uppercase px-3 py-2.5 text-center w-8"><input type="checkbox" id="chk-all-alertas" onchange="toggleAllCheck('tbody-alertas',this.checked)" class="w-4 h-4 rounded-sm border-light-outline text-navy-accent cursor-pointer"></th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left">Código</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left">Descripción</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left">Lote</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left">WHS</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left">Ubicación</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-right">Cantidad</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Fecha Vence</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-right whitespace-nowrap">Días Rest.</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-center">Estado</th></tr></thead><tbody id="tbody-alertas" class="font-body text-body-md"><tr class="loading-row"><td colspan="10"><span class="material-symbols-outlined spin mr-2">sync</span>Cargando datos desde Google Sheets...</td></tr></tbody></table></div>
+</section></div></div>
+  
+<section data-section="bajas" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+  <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+    <div class="flex items-center gap-gutter-sm"><div>
+      <div class="flex items-center gap-gutter-sm"><h3 class="font-title text-title-md text-light-on-surface">Reporte de Bajas</h3></div>
+      <span id="last-update-bajas" class="font-label text-label-data text-light-on-surface-variant"></span></div></div>
+    <div class="flex items-center gap-gutter-sm flex-wrap justify-end"><div class="flex items-center gap-1.5"><label class="font-body text-body-sm text-light-on-surface-variant" for="bajas-desde">Desde:</label><input id="bajas-desde" type="date" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent"></div><div class="flex items-center gap-1.5"><label class="font-body text-body-sm text-light-on-surface-variant" for="bajas-hasta">Hasta:</label><input id="bajas-hasta" type="date" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent"></div><button onclick="exportCSV('bajas')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span><span>Exportar</span></button><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-2 text-[15px] text-light-on-surface-variant pointer-events-none">place</span><input id="filter-destino-bajas" oninput="debouncedFilterBajas()" onkeydown="if(event.key==='Enter')filterBajas()" class="w-32 rounded border border-light-outline-variant bg-light-surface-container-lowest pl-7 pr-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent" placeholder="Ubic. Destino..."></div><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-2 text-[15px] text-light-on-surface-variant pointer-events-none">search</span><input id="search-bajas" oninput="debouncedFilterBajas()" onkeydown="if(event.key==='Enter')filterBajas()" class="w-36 rounded border border-light-outline-variant bg-light-surface-container-lowest pl-7 pr-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent" placeholder="Buscar..."></div><button onclick="filterBajas()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-navy-accent text-on-navy-accent hover:opacity-90 font-label text-label-sm transition-opacity"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">filter_alt</span> Filtrar</button><button onclick="clearFilterBajas()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span> Limpiar</button><button onclick="loadBajas()" id="btn-bajas" class="inline-flex items-center gap-1 px-2 py-1.5 rounded text-navy-accent hover:bg-light-primary-container font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">refresh</span> Actualizar</button></div>
   </div>
-
-  <!-- SECCIÓN OCUPABILIDAD -->
-  <div data-section="ocupabilidad">
-    <div class="exec-card rounded-md overflow-hidden">
-      <div class="px-5 py-4 flex justify-between items-center flex-wrap gap-3" style="border-bottom:1px solid #E5E5E5;">
-        <div>
-          <h3 class="font-bold text-[15px]" style="color:#1A1A1A;">Ocupabilidad</h3>
-          <span class="last-update" id="last-update-ocupabilidad"></span>
-        </div>
-        <div class="flex items-center gap-3 flex-wrap">
-          <button onclick="exportCSV('ocupabilidad')" class="btn-outline-cyan flex items-center gap-1">
-            <span class="material-symbols-outlined text-[16px]">download</span><span>Exportar</span>
-          </button>
-          <select id="filter-mes-ocupabilidad" onchange="filterOcupabilidad()" class="font-label-data text-[12px] rounded-md px-2 py-1 outline-none" style="background:#FFF;border:1px solid #CCCCCC;color:#1A1A1A;">
-            <option value="">Mes: Todos</option>
-          </select>
-          <button onclick="clearFilterOcupabilidad()" class="btn-ghost flex items-center gap-1 whitespace-nowrap">
-            <span class="material-symbols-outlined text-[16px]">close</span> Limpiar
-          </button>
-          <button onclick="loadOcupabilidad()" id="btn-ocupabilidad" class="flex items-center gap-1 font-bold text-[12px] whitespace-nowrap transition-colors" style="color:#2563EB;">
-            <span class="material-symbols-outlined text-[16px]">refresh</span> Actualizar
-          </button>
-        </div>
-      </div>
-      <div class="overflow-auto max-h-[calc(100vh-280px)] custom-scrollbar" style="will-change:transform">
-        <table class="w-full border-collapse" style="border:1px solid #E5E5E5;">
-          <thead id="thead-ocupabilidad"></thead>
-          <tbody id="tbody-ocupabilidad">
-            <tr class="loading-row"><td colspan="42"><span class="material-symbols-outlined spin" style="vertical-align:middle;margin-right:8px">sync</span>Cargando datos desde Google Sheets...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+  <div id="bajas-scroll-inner" class="max-h-[calc(100vh-280px)] overflow-y-auto custom-scrollbar"><table class="w-full border-collapse"><thead><tr><th class="font-table text-table-header uppercase px-3 py-2.5 text-center w-8"><input type="checkbox" id="chk-all-bajas" onchange="toggleAllCheck('tbody-bajas',this.checked)" class="w-4 h-4 rounded-sm border-light-outline text-navy-accent cursor-pointer"></th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Fecha</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Código</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left">Descripción</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">EAN13</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Lote</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Expira</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-right whitespace-nowrap">Cantidad</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Bodega</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Ubic. Origen</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Ubic. Destino</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-center whitespace-nowrap">Estatus</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Usuario</th></tr></thead><tbody id="tbody-bajas" class="font-body text-body-md"><tr class="loading-row"><td colspan="13"><span class="material-symbols-outlined spin mr-2">sync</span>Cargando datos desde Google Sheets...</td></tr></tbody></table></div>
+</section>
+<section data-section="articulos" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+  <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+    <div class="flex items-center gap-gutter-sm"><div>
+      <div class="flex items-center gap-gutter-sm"><h3 class="font-title text-title-md text-light-on-surface">Maestra de Artículos</h3></div>
+      <span id="last-update-articulos" class="font-label text-label-data text-light-on-surface-variant"></span></div></div>
+    <div class="flex items-center gap-gutter-sm flex-wrap justify-end"><button onclick="exportCSV('articulos')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span><span>Exportar</span></button><select id="filter-estado-articulos" onchange="filterArticulos()" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent"><option value="">Estado: Todos</option><option value="activo">Activo</option><option value="inactivo">Inactivo</option></select><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-2 text-[15px] text-light-on-surface-variant pointer-events-none">search</span><input id="search-articulos" oninput="debouncedFilterArticulos()" onkeydown="if(event.key==='Enter')filterArticulos()" class="w-44 rounded border border-light-outline-variant bg-light-surface-container-lowest pl-7 pr-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent" placeholder="Buscar código, descripción..."></div><button onclick="filterArticulos()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-navy-accent text-on-navy-accent hover:opacity-90 font-label text-label-sm transition-opacity"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">filter_alt</span> Filtrar</button><button onclick="clearFilterArticulos()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span> Limpiar</button><button onclick="loadArticulos()" id="btn-articulos" class="inline-flex items-center gap-1 px-2 py-1.5 rounded text-navy-accent hover:bg-light-primary-container font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">refresh</span> Actualizar</button><button onclick="descargarPlantillaArticulos()" id="btn-descargar-plantilla-art" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span><span>Plantilla</span></button><input type="file" id="input-plantilla-articulos" accept=".xlsx,.xls,.csv" class="hidden" onchange="cargarPlantillaArticulos(event)"><button onclick="document.getElementById('input-plantilla-articulos').click()" id="btn-plantilla-articulos" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-navy-accent text-navy-accent hover:bg-light-primary-container font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">upload_file</span><span>Cargar</span></button></div>
   </div>
-
-
+  <div class="max-h-[calc(100vh-280px)] overflow-y-auto custom-scrollbar"><table class="w-full border-collapse"><thead><tr><th class="font-table text-table-header uppercase px-3 py-2.5 text-center w-8"><input type="checkbox" id="chk-all-articulos" onchange="toggleAllCheck('tbody-articulos',this.checked)" class="w-4 h-4 rounded-sm border-light-outline text-navy-accent cursor-pointer"></th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Código</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Código BPCS</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left">Descripción</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">EAN 13</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">EAN 14</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-center whitespace-nowrap">Estado Cod.</th></tr></thead><tbody id="tbody-articulos" class="font-body text-body-md"><tr class="loading-row"><td colspan="7"><span class="material-symbols-outlined spin mr-2">sync</span>Cargando datos desde Google Sheets...</td></tr></tbody></table></div>
+</section>
+<section data-section="anaqueles" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+  <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+    <div class="flex items-center gap-gutter-sm"><div>
+      <div class="flex items-center gap-gutter-sm"><h3 class="font-title text-title-md text-light-on-surface">Maestra de Anaqueles</h3></div>
+      <span id="last-update-anaqueles" class="font-label text-label-data text-light-on-surface-variant"></span></div></div>
+    <div class="flex items-center gap-gutter-sm flex-wrap justify-end"><button onclick="exportCSV('anaqueles')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span><span>Exportar</span></button><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-2 text-[15px] text-light-on-surface-variant pointer-events-none">warehouse</span><input id="filter-whs-anaqueles" oninput="debouncedFilterAnaqueles()" class="w-24 rounded border border-light-outline-variant bg-light-surface-container-lowest pl-7 pr-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent" placeholder="Bodega..."></div><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-2 text-[15px] text-light-on-surface-variant pointer-events-none">search</span><input id="search-anaqueles" oninput="debouncedFilterAnaqueles()" onkeydown="if(event.key==='Enter')filterAnaqueles()" class="w-36 rounded border border-light-outline-variant bg-light-surface-container-lowest pl-7 pr-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent" placeholder="Buscar ubicación..."></div><button onclick="filterAnaqueles()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-navy-accent text-on-navy-accent hover:opacity-90 font-label text-label-sm transition-opacity"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">filter_alt</span> Filtrar</button><select id="filter-estatus-anaqueles" onchange="filterAnaqueles()" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent"><option value="">Estatus: Todos</option><option value="disponible">Disponible</option><option value="ocupado">Ocupado</option></select><select id="filter-tipo-anaqueles" onchange="filterAnaqueles()" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent"><option value="">Tipo: Todos</option><option value="BIN">BIN</option><option value="ANAQUEL">ANAQUEL</option><option value="ALTURA">ALTURA</option></select><button onclick="clearFilterAnaqueles()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span> Limpiar</button><button onclick="loadAnaqueles()" id="btn-anaqueles" class="inline-flex items-center gap-1 px-2 py-1.5 rounded text-navy-accent hover:bg-light-primary-container font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">refresh</span> Actualizar</button></div>
+  </div><div class="px-gutter-lg py-gutter-md grid grid-cols-1 sm:grid-cols-3 gap-gutter-md bg-light-surface-container-low border-b border-light-outline-variant"><div class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md"><div class="font-label text-label-sm uppercase text-light-on-surface-variant flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">inventory_2</span>Bines</div><div class="flex items-center gap-gutter-md mt-1.5 font-body text-body-md"><span><b id="kpi-bin-disp" class="text-success tabular-nums">—</b> Disponibles</span><span><b id="kpi-bin-ocup" class="text-light-error tabular-nums">—</b> Ocupados</span></div></div><div class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md"><div class="font-label text-label-sm uppercase text-light-on-surface-variant flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">shelves</span>Anaquel</div><div class="flex items-center gap-gutter-md mt-1.5 font-body text-body-md"><span><b id="kpi-anaquel-disp" class="text-success tabular-nums">—</b> Disponibles</span><span><b id="kpi-anaquel-ocup" class="text-light-error tabular-nums">—</b> Ocupados</span></div></div><div class="rounded bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md"><div class="font-label text-label-sm uppercase text-light-on-surface-variant flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">height</span>Altura</div><div class="flex items-center gap-gutter-md mt-1.5 font-body text-body-md"><span><b id="kpi-altura-disp" class="text-success tabular-nums">—</b> Disponibles</span><span><b id="kpi-altura-ocup" class="text-light-error tabular-nums">—</b> Ocupados</span></div></div></div>
+  <div class="max-h-[calc(100vh-340px)] overflow-y-auto custom-scrollbar"><table class="w-full border-collapse"><thead><tr><th class="font-table text-table-header uppercase px-3 py-2.5 text-center w-8"><input type="checkbox" id="chk-all-anaqueles" onchange="toggleAllCheck('tbody-anaqueles',this.checked)" class="w-4 h-4 rounded-sm border-light-outline text-navy-accent cursor-pointer"></th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Tipo</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Bodega</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Rack</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Posición</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Nivel</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-left whitespace-nowrap">Ubicación</th><th class="font-table text-table-header uppercase px-3 py-2.5 text-center whitespace-nowrap">Estatus</th></tr></thead><tbody id="tbody-anaqueles" class="font-body text-body-md"><tr class="loading-row"><td colspan="8"><span class="material-symbols-outlined spin mr-2">sync</span>Cargando datos desde Google Sheets...</td></tr></tbody></table></div>
+</section>
+<section data-section="ocupabilidad" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+  <div class="px-gutter-lg py-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+    <div class="flex items-center gap-gutter-sm"><div>
+      <div class="flex items-center gap-gutter-sm"><h3 class="font-title text-title-md text-light-on-surface">Ocupabilidad</h3></div>
+      <span id="last-update-ocupabilidad" class="font-label text-label-data text-light-on-surface-variant"></span></div></div>
+    <div class="flex items-center gap-gutter-sm flex-wrap justify-end"><button onclick="exportCSV('ocupabilidad')" class="inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">download</span><span>Exportar</span></button><select id="filter-mes-ocupabilidad" onchange="filterOcupabilidad()" class="rounded border border-light-outline-variant bg-light-surface-container-lowest px-2 py-1 font-label text-label-data text-light-on-surface outline-none focus:border-navy-accent focus-visible:ring-2 focus-visible:ring-navy-accent"><option value="">Mes: Todos</option></select><button onclick="clearFilterOcupabilidad()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">close</span> Limpiar</button><button onclick="loadOcupabilidad()" id="btn-ocupabilidad" class="inline-flex items-center gap-1 px-2 py-1.5 rounded text-navy-accent hover:bg-light-primary-container font-label text-label-sm transition-colors"><span class="material-symbols-outlined text-[15px]" aria-hidden="true">refresh</span> Actualizar</button></div>
+  </div>
+  <div class="max-h-[calc(100vh-280px)] overflow-auto custom-scrollbar"><table class="w-full border-collapse"><thead id="thead-ocupabilidad"></thead><tbody id="tbody-ocupabilidad" class="font-body text-body-md"><tr class="loading-row"><td colspan="42"><span class="material-symbols-outlined spin mr-2">sync</span>Cargando datos desde Google Sheets...</td></tr></tbody></table></div>
+</section>
 </main>
+</div>
 
-<!-- FAB -->
-<button class="fab fixed bottom-8 right-8 w-14 h-14 rounded-full flex items-center justify-center active:scale-95 transition-all z-50">
-  <span class="material-symbols-outlined text-[28px]">barcode_scanner</span>
-</button>
+<div id="wms-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+  <div onclick="cerrarModal()" class="absolute inset-0 bg-light-inverse-surface/40"></div>
+  <div class="relative rounded-lg shadow-xl w-full max-w-sm mx-gutter-md p-gutter-lg bg-light-surface-container-lowest border border-light-outline-variant">
+    <div class="flex justify-between items-center mb-gutter-md"><h3 id="wms-modal-title" class="font-title text-title-md text-light-on-surface"></h3>
+      <button onclick="cerrarModal()" aria-label="Cerrar" class="text-light-on-surface-variant hover:text-light-on-surface transition-colors"><span class="material-symbols-outlined text-[20px]">close</span></button></div>
+    <div id="wms-modal-body" class="text-center font-body text-body-md text-light-on-surface"></div>
+    <button onclick="cerrarModal()" class="mt-gutter-lg w-full py-gutter-sm rounded bg-navy-accent text-on-navy-accent font-label text-label-lg hover:opacity-90 transition-opacity">Cerrar</button>
+  </div></div>
+
+<div id="art-upload-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+  <div onclick="cerrarModalArticulos()" class="absolute inset-0 bg-light-inverse-surface/40"></div>
+  <div class="relative rounded-lg shadow-xl w-full max-w-md mx-gutter-md p-gutter-lg bg-light-surface-container-lowest border border-light-outline-variant">
+    <div class="flex justify-between items-center mb-gutter-md"><h3 class="font-title text-title-md text-light-on-surface">Cargar plantilla de Artículos</h3>
+      <button onclick="cerrarModalArticulos()" aria-label="Cerrar" class="text-light-on-surface-variant hover:text-light-on-surface transition-colors"><span class="material-symbols-outlined text-[20px]">close</span></button></div>
+    <div id="art-upload-resumen" class="font-body text-body-md text-light-on-surface"></div>
+    <div class="mt-gutter-lg flex flex-col gap-gutter-sm">
+      <button id="btn-art-alimentar" onclick="enviarCargaArticulos('alimentar')" class="w-full py-gutter-sm rounded bg-navy-accent text-on-navy-accent font-label text-label-lg flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity"><span class="material-symbols-outlined text-[16px]">add_circle</span> Alimentar (agregar nuevos y actualizar)</button>
+      <button id="btn-art-sobrescribir" onclick="enviarCargaArticulos('sobrescribir')" class="w-full py-gutter-sm rounded border border-light-error text-light-error font-label text-label-lg flex items-center justify-center gap-1.5 hover:bg-light-error-container transition-colors"><span class="material-symbols-outlined text-[16px]">sync_alt</span> Sobrescribir toda la maestra</button>
+      <button onclick="cerrarModalArticulos()" class="w-full py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-lg transition-colors">Cancelar</button>
+    </div></div></div>
 
 <script>
+
 // =============================================
 // CONFIGURACION
 // =============================================
@@ -1185,11 +529,11 @@ function daysToExpiry(str) {
 }
 
 function statusBadge(days) {
-  if (days === null) return '<span style="color:#707978;font-size:11px;">—</span>';
+  if (days === null) return '<span class="text-light-on-surface-variant text-body-sm">—</span>';
   if (days < 0)   return '<span class="badge-error">VENCIDO</span>';
   if (days === 0) return '<span class="badge-error">HOY</span>';
-  if (days <= 60) return '<span class="badge-error">⚠ ' + days + 'd</span>';
-  if (days <= 90) return '<span class="badge-warn">⚡ ' + days + 'd</span>';
+  if (days <= 60) return '<span class="badge-error">' + days + 'd</span>';
+  if (days <= 90) return '<span class="badge-warn">' + days + 'd</span>';
   return '<span class="badge-ok">OK</span>';
 }
 
@@ -1334,19 +678,19 @@ function renderSaldo(data, replace = true) {
     const days = daysToExpiry(row[cols.expira]);
     const rowClass = days !== null && days < 0 ? 'font-medium' : days !== null && days <= ALERT_DAYS ? 'font-medium' : '';
     const tr = document.createElement('tr');
-    tr.className = 'transition-colors ' + rowClass; tr.style.color = days !== null && days < 0 ? '#DC2626' : days !== null && days <= ALERT_DAYS ? '#B45309' : '#1A1A1A';
+    tr.className = 'transition-colors ' + rowClass; tr.style.color = days !== null && days < 0 ? '#752121' : days !== null && days <= ALERT_DAYS ? '#78350F' : '#151C27';
     tr.innerHTML =
-        '<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;"><input type="checkbox" class="row-check w-4 h-4 accent-blue-600 cursor-pointer"></td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.codigo]||'—') + '</td>'
-      + '<td class="px-3 py-3 " style="border:1px solid #E5E5E5;">' + (row[cols.desc]||'—') + '</td>'
+        '<td class="px-3 py-2.5 text-center "><input type="checkbox" class="row-check w-4 h-4 text-navy-accent rounded-sm border-light-outline cursor-pointer"></td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.codigo]||'—') + '</td>'
+      + '<td class="px-3 py-2.5 ">' + (row[cols.desc]||'—') + '</td>'
       + eanCellHtml(row[cols.codigo])
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.whs]||'—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.ubic]||'—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.lote_bpcs]||'—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.lote_fisico]||'—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.expira]||'—') + '</td>'
-      + '<td class="px-3 py-3 text-right font-label-data font-bold " style="border:1px solid #E5E5E5;">' + (row[cols.cantidad]||'0') + '</td>'
-      + '<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;">' + statusBadge(days) + '</td>';
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.whs]||'—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.ubic]||'—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.lote_bpcs]||'—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.lote_fisico]||'—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.expira]||'—') + '</td>'
+      + '<td class="px-3 py-2.5 text-right font-label text-label-data font-bold ">' + (row[cols.cantidad]||'0') + '</td>'
+      + '<td class="px-3 py-2.5 text-center ">' + statusBadge(days) + '</td>';
     frag.appendChild(tr);
   });
   if (replace) tbody.innerHTML = '';
@@ -1381,7 +725,7 @@ function renderAlertas(data) {
   document.getElementById('alert-badge').classList.toggle('hidden', alertas.length === 0);
 
   if (!alertas.length) {
-    tbody.innerHTML = '<tr class="loading-row"><td colspan="9" style="color:#16A34A">✓ Sin alertas críticas</td></tr>';
+    tbody.innerHTML = '<tr class="loading-row"><td colspan="9" style="color:#15803D">✓ Sin alertas críticas</td></tr>';
     return;
   }
 
@@ -1391,18 +735,18 @@ function renderAlertas(data) {
     const diasLabel = days < 0 ? 'VENCIDO (' + Math.abs(days) + 'd)' : days === 0 ? 'HOY' : days + ' dias';
     const badge = days <= 0 ? '<span class="badge-error">VENCIDO</span>' : days <= 60 ? '<span class="badge-error">CRITICO</span>' : '<span class="badge-warn">PROXIMO</span>';
     const tr = document.createElement('tr');
-    tr.className = 'transition-colors ' + rowClass; tr.style.color = days !== null && days < 0 ? '#DC2626' : days !== null && days <= ALERT_DAYS ? '#B45309' : '#1A1A1A';
+    tr.className = 'transition-colors ' + rowClass; tr.style.color = days !== null && days < 0 ? '#752121' : days !== null && days <= ALERT_DAYS ? '#78350F' : '#151C27';
     tr.innerHTML =
-        '<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;"><input type="checkbox" class="row-check w-4 h-4 accent-blue-600 cursor-pointer"></td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.codigo]||'—') + '</td>'
-      + '<td class="px-3 py-3 " style="border:1px solid #E5E5E5;">' + (row[cols.desc]||'—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.lote_fisico]||'—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.whs]||'—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.ubic]||'—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.cantidad]||'0') + '</td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.expira]||'—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data font-bold " style="border:1px solid #E5E5E5;">' + diasLabel + '</td>'
-      + '<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;">' + badge + '</td>';
+        '<td class="px-3 py-2.5 text-center "><input type="checkbox" class="row-check w-4 h-4 text-navy-accent rounded-sm border-light-outline cursor-pointer"></td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.codigo]||'—') + '</td>'
+      + '<td class="px-3 py-2.5 ">' + (row[cols.desc]||'—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.lote_fisico]||'—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.whs]||'—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.ubic]||'—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.cantidad]||'0') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.expira]||'—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data font-bold ">' + diasLabel + '</td>'
+      + '<td class="px-3 py-2.5 text-center ">' + badge + '</td>';
     frag.appendChild(tr);
   });
   tbody.innerHTML = '';
@@ -1452,15 +796,15 @@ function renderMov(data, replace = true) {
     tr.className = 'transition-colors';
     tr.dataset.id = row[cols.id] || '';
     tr.innerHTML =
-        `<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;"><input type="checkbox" class="row-check w-4 h-4 accent-blue-600 cursor-pointer"></td>`
-      + `<td class="px-3 py-3 font-label-data whitespace-nowrap " style="border:1px solid #E5E5E5;">${row[cols.fecha]||'—'}</td>`
-      + `<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">${row[cols.codigo]||'—'}</td>`
-      + `<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">${row[cols.bpcs]||'—'}</td>`
-      + `<td class="px-3 py-3 " style="border:1px solid #E5E5E5;">${row[cols.origen]||'—'}</td>`
-      + `<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">${destino||'—'}</td>`
-      + `<td class="px-3 py-3 text-right font-label-data font-bold " style="border:1px solid #E5E5E5;">${cantidad||'0'}</td>`
-      + `<td class="px-3 py-3 " style="border:1px solid #E5E5E5;">${row[cols.usuario]||'—'}</td>`
-      + `<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;">${estadoBadge}</td>`;
+        `<td class="px-3 py-2.5 text-center "><input type="checkbox" class="row-check w-4 h-4 text-navy-accent rounded-sm border-light-outline cursor-pointer"></td>`
+      + `<td class="px-3 py-2.5 font-label text-label-data whitespace-nowrap ">${row[cols.fecha]||'—'}</td>`
+      + `<td class="px-3 py-2.5 font-label text-label-data ">${row[cols.codigo]||'—'}</td>`
+      + `<td class="px-3 py-2.5 font-label text-label-data ">${row[cols.bpcs]||'—'}</td>`
+      + `<td class="px-3 py-2.5 ">${row[cols.origen]||'—'}</td>`
+      + `<td class="px-3 py-2.5 font-label text-label-data ">${destino||'—'}</td>`
+      + `<td class="px-3 py-2.5 text-right font-label text-label-data font-bold ">${cantidad||'0'}</td>`
+      + `<td class="px-3 py-2.5 ">${row[cols.usuario]||'—'}</td>`
+      + `<td class="px-3 py-2.5 text-center ">${estadoBadge}</td>`;
     frag.appendChild(tr);
   });
   if (replace) tbody.innerHTML = '';
@@ -1513,9 +857,9 @@ function updateKPIsAndDonut(data) {
   const ctx    = canvas.getContext('2d');
   ctx.clearRect(0, 0, 144, 144);
   const segs = [
-    { v: vig, c: '#FFD100' },
-    { v: prox, c: '#00EBFF' },
-    { v: venc, c: '#FF4C4C' }
+    { v: vig, c: '#1E3A5F' },
+    { v: prox, c: '#B45309' },
+    { v: venc, c: '#9F403D' }
   ];
   let start = -Math.PI / 2;
   segs.forEach(s => {
@@ -1538,90 +882,6 @@ function updateDonut(data) { /* delegado a updateKPIsAndDonut */ }
 // =============================================
 // CONSULTA RÁPIDA DE LOTE
 // =============================================
-function buscarLote() {
-  const q = document.getElementById('lote-query').value.trim().toLowerCase();
-  const msg      = document.getElementById('lote-msg');
-  const header   = document.getElementById('lote-header');
-  const tabla    = document.getElementById('lote-tabla');
-
-  // Reset
-  header.classList.add('hidden');
-  tabla.classList.add('hidden');
-  msg.classList.add('hidden');
-  msg.textContent = '';
-
-  if (!q) return;
-
-  if (!dataSaldo.length) {
-    msg.textContent = 'Los datos aún no han cargado. Presiona Actualizar.';
-    msg.classList.remove('hidden');
-    return;
-  }
-
-  const cols = getSaldoCols(Object.keys(dataSaldo[0]));
-
-  // Buscar coincidencias exactas por Lote BPCS
-  const matches = dataSaldo.filter(r =>
-    String(r[cols.lote_bpcs] || '').toLowerCase() === q
-  );
-
-  // Si no hay exacta, buscar parcial
-  const results = matches.length
-    ? matches
-    : dataSaldo.filter(r => String(r[cols.lote_bpcs] || '').toLowerCase().includes(q));
-
-  if (!results.length) {
-    msg.textContent = 'No se encontró ningún lote con ese valor.';
-    msg.classList.remove('hidden');
-    return;
-  }
-
-  // Todos los resultados comparten lote físico y expiración (son del mismo BPCS)
-  const first = results[0];
-  const days  = daysToExpiry(first[cols.expira]);
-
-  // Encabezado
-  document.getElementById('lote-desc-val').textContent   = first[cols.desc]        || '—';
-  document.getElementById('lote-fisico-val').textContent = first[cols.lote_fisico]  || '—';
-
-  const expEl = document.getElementById('lote-expira-val');
-  expEl.textContent = first[cols.expira] || '—';
-  expEl.className = 'font-label-data text-[13px] font-bold ' +
-    (days !== null && days <= 30 ? 'text-red-600' : '');
-
-  document.getElementById('lote-estado-val').innerHTML = statusBadge(days);
-  header.classList.remove('hidden');
-
-  // Tabla de ubicaciones
-  let totalCant = 0;
-  let tbodyHtml = '';
-
-  results.forEach(r => {
-    let rawQty = String(r[cols.cantidad] || '0').replace(/[^\d.,]/g, '');
-    if (rawQty.includes(',') && rawQty.includes('.')) rawQty = rawQty.replace(/\./g,'').replace(',','.');
-    else if (rawQty.includes(',')) rawQty = rawQty.replace(',','.');
-    else rawQty = rawQty.replace(/\./g,'');
-    const qty = parseFloat(rawQty) || 0;
-    totalCant += qty;
-
-    tbodyHtml += '<tr style="border-bottom:1px solid #E5E5E5;">'
-      + '<td class="px-2 py-1.5 font-label-data">' + (r[cols.ubic] || '—') + '</td>'
-      + '<td class="px-2 py-1.5 font-label-data" style="color:#666;">' + (r[cols.whs] || '—') + '</td>'
-      + '<td class="px-2 py-1.5 font-label-data font-bold text-right">' + Math.round(qty).toLocaleString('es-PE') + '</td>'
-      + '</tr>';
-  });
-
-  document.getElementById('lote-tbody').innerHTML = tbodyHtml;
-  document.getElementById('lote-count').textContent = results.length;
-  document.getElementById('lote-total').textContent = Math.round(totalCant).toLocaleString('es-PE');
-  tabla.classList.remove('hidden');
-
-  if (!matches.length) {
-    msg.textContent = 'Búsqueda parcial: ' + results.length + ' resultado(s).';
-    msg.classList.remove('hidden');
-  }
-}
-
 
 function filterSaldo() {
   if (!dataSaldo.length) { alert('Los datos aun no han cargado. Presiona Actualizar primero.'); return; }
@@ -2177,11 +1437,8 @@ function showSection(section) {
   // 2. Nav links
   document.querySelectorAll('nav a[data-nav]').forEach(l => {
     const isActive = l.getAttribute('data-nav') === section;
-    l.style.color = isActive ? '#1A1A1A' : '#AAA';
-    l.classList.toggle('font-bold',               isActive);
-    l.classList.toggle('border-r-4',              isActive);
-    l.classList.toggle('border-blue-600',          isActive);
-    l.style.background = isActive ? '#FFD100' : '';
+    l.style.color = ''; l.style.background = '';
+    l.className = isActive ? 'flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded bg-navy-accent text-on-navy-accent transition-colors duration-state-change' : 'flex items-center gap-gutter-md px-gutter-md py-gutter-sm rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface transition-colors duration-state-change';
     
   });
 
@@ -2203,6 +1460,7 @@ function showSection(section) {
 
   // 4. Título
   const titles = {
+    ocupabilidad: { h: 'Ocupabilidad', p: 'Registro histórico diario de ocupabilidad por nave y cliente.' },
     dashboard:  { h: 'Resumen de Saldo (Stock)',              p: 'Estado actual de stock y movimientos logisticos.' },
     saldo:      { h: 'Saldo de Inventario',                   p: 'Consulta y filtra el stock actual por producto, lote o ubicacion.' },
     movimiento: { h: 'Movimientos',                           p: 'Historial de movimientos logisticos registrados.' },
@@ -2211,8 +1469,8 @@ function showSection(section) {
     anaqueles:  { h: 'Maestra de Anaqueles',                   p: 'Catálogo de ubicaciones y anaqueles de almacén.' },
   };
   const t = titles[section] || titles.dashboard;
-  const h2 = document.querySelector('h2.font-headline-lg');
-  const p  = h2 && h2.nextElementSibling;
+  const h2 = document.getElementById('page-title');
+  const p  = document.getElementById('page-subtitle');
   if (h2) h2.textContent = t.h;
   if (p)  p.textContent  = t.p;
 }
@@ -2271,21 +1529,21 @@ function renderBajas(data, replace = true) {
     const days = daysToExpiry(row[cols.expira]);
     const rowClass = '';
     const tr = document.createElement('tr');
-    tr.className = 'transition-colors ' + rowClass; tr.style.color = days !== null && days < 0 ? '#DC2626' : days !== null && days <= ALERT_DAYS ? '#B45309' : '#1A1A1A';
+    tr.className = 'transition-colors ' + rowClass; tr.style.color = days !== null && days < 0 ? '#752121' : days !== null && days <= ALERT_DAYS ? '#78350F' : '#151C27';
     tr.innerHTML =
-        '<td class="px-3 py-2 text-center " style="border:1px solid #E5E5E5;"><input type="checkbox" class="row-check w-4 h-4 accent-blue-600 cursor-pointer"></td>'
-      + '<td class="px-3 py-2 font-label-data whitespace-nowrap " style="border:1px solid #E5E5E5;">' + (row[cols.fecha]    || '—') + '</td>'
-      + '<td class="px-3 py-2 font-label-data " style="border:1px solid #E5E5E5;">'                   + (row[cols.codigo]   || '—') + '</td>'
-      + '<td class="px-3 py-2 " style="border:1px solid #E5E5E5;">'                                   + (row[cols.desc]     || '—') + '</td>'
-      + '<td class="px-3 py-2 font-label-data " style="border:1px solid #E5E5E5;">'                   + (row[cols.ean]      || '—') + '</td>'
-      + '<td class="px-3 py-2 font-label-data " style="border:1px solid #E5E5E5;">'                   + (row[cols.lote]     || '—') + '</td>'
-      + '<td class="px-3 py-2 font-label-data " style="border:1px solid #E5E5E5;">'                   + (row[cols.expira]   || '—') + '</td>'
-      + '<td class="px-3 py-2 font-label-data font-bold text-right " style="border:1px solid #E5E5E5;">' + (row[cols.cantidad] || '0') + '</td>'
-      + '<td class="px-3 py-2 font-label-data " style="border:1px solid #E5E5E5;">'                   + (row[cols.bodega]   || '—') + '</td>'
-      + '<td class="px-3 py-2 font-label-data " style="border:1px solid #E5E5E5;">'                   + (row[cols.origen]   || '—') + '</td>'
-      + '<td class="px-3 py-2 font-label-data " style="border:1px solid #E5E5E5;">'                   + (row[cols.destino]  || '—') + '</td>'
-      + '<td class="px-3 py-2 text-center " style="border:1px solid #E5E5E5;">'                       + (row[cols.estatus]  || '—') + '</td>'
-      + '<td class="px-3 py-2 " style="border:1px solid #E5E5E5;">'                                   + (row[cols.usuario]  || '—') + '</td>';
+        '<td class="px-3 py-2 text-center "><input type="checkbox" class="row-check w-4 h-4 text-navy-accent rounded-sm border-light-outline cursor-pointer"></td>'
+      + '<td class="px-3 py-2 font-label text-label-data whitespace-nowrap ">' + (row[cols.fecha]    || '—') + '</td>'
+      + '<td class="px-3 py-2 font-label text-label-data ">'                   + (row[cols.codigo]   || '—') + '</td>'
+      + '<td class="px-3 py-2 ">'                                   + (row[cols.desc]     || '—') + '</td>'
+      + '<td class="px-3 py-2 font-label text-label-data ">'                   + (row[cols.ean]      || '—') + '</td>'
+      + '<td class="px-3 py-2 font-label text-label-data ">'                   + (row[cols.lote]     || '—') + '</td>'
+      + '<td class="px-3 py-2 font-label text-label-data ">'                   + (row[cols.expira]   || '—') + '</td>'
+      + '<td class="px-3 py-2 font-label text-label-data font-bold text-right ">' + (row[cols.cantidad] || '0') + '</td>'
+      + '<td class="px-3 py-2 font-label text-label-data ">'                   + (row[cols.bodega]   || '—') + '</td>'
+      + '<td class="px-3 py-2 font-label text-label-data ">'                   + (row[cols.origen]   || '—') + '</td>'
+      + '<td class="px-3 py-2 font-label text-label-data ">'                   + (row[cols.destino]  || '—') + '</td>'
+      + '<td class="px-3 py-2 text-center ">'                       + (row[cols.estatus]  || '—') + '</td>'
+      + '<td class="px-3 py-2 ">'                                   + (row[cols.usuario]  || '—') + '</td>';
     frag.appendChild(tr);
   });
   if (replace) tbody.innerHTML = '';
@@ -2369,20 +1627,20 @@ function renderArticulos(data) {
     const codigoBpcs = row[cols.codigoBpcs] || '';
     const activo = codigosSaldo && codigosSaldo.has(String(codigoBpcs).trim().toUpperCase());
     const estadoBadge = !codigosSaldo
-      ? '<span style="color:#707978;font-size:11px;">—</span>'
+      ? '<span class="text-light-on-surface-variant text-body-sm">—</span>'
       : activo
         ? '<span class="badge-ok">ACTIVO</span>'
         : '<span class="badge-error">INACTIVO</span>';
     const tr = document.createElement('tr');
     tr.className = 'transition-colors';
     tr.innerHTML =
-        '<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;"><input type="checkbox" class="row-check w-4 h-4 accent-blue-600 cursor-pointer"></td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.codigo]     || '—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (codigoBpcs            || '—') + '</td>'
-      + '<td class="px-3 py-3 " style="border:1px solid #E5E5E5;">'                 + (row[cols.desc]        || '—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.ean13]      || '—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.ean14]      || '—') + '</td>'
-      + '<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;">'     + estadoBadge + '</td>';
+        '<td class="px-3 py-2.5 text-center "><input type="checkbox" class="row-check w-4 h-4 text-navy-accent rounded-sm border-light-outline cursor-pointer"></td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.codigo]     || '—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (codigoBpcs            || '—') + '</td>'
+      + '<td class="px-3 py-2.5 ">'                 + (row[cols.desc]        || '—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.ean13]      || '—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.ean14]      || '—') + '</td>'
+      + '<td class="px-3 py-2.5 text-center ">'     + estadoBadge + '</td>';
     frag.appendChild(tr);
   });
   tbody.innerHTML = '';
@@ -2473,21 +1731,21 @@ function renderAnaqueles(data) {
     const ubicacion = row[cols.ubicacion] || '';
     const ocupado = ubicacionesOcupadas && ubicacionesOcupadas.has(String(ubicacion).trim().toUpperCase());
     const estatusBadge = !ubicacionesOcupadas
-      ? '<span style="color:#707978;font-size:11px;">—</span>'
+      ? '<span class="text-light-on-surface-variant text-body-sm">—</span>'
       : ocupado
         ? '<span class="badge-error">OCUPADO</span>'
         : '<span class="badge-ok">DISPONIBLE</span>';
     const tr = document.createElement('tr');
     tr.className = 'transition-colors';
     tr.innerHTML =
-        '<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;"><input type="checkbox" class="row-check w-4 h-4 accent-blue-600 cursor-pointer"></td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.tipo]      || '—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.bodega]    || '—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.rack]      || '—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.posicion]  || '—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (row[cols.nivel]     || '—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">' + (ubicacion            || '—') + '</td>'
-      + '<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;">'     + estatusBadge + '</td>';
+        '<td class="px-3 py-2.5 text-center "><input type="checkbox" class="row-check w-4 h-4 text-navy-accent rounded-sm border-light-outline cursor-pointer"></td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.tipo]      || '—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.bodega]    || '—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.rack]      || '—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.posicion]  || '—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (row[cols.nivel]     || '—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data ">' + (ubicacion            || '—') + '</td>'
+      + '<td class="px-3 py-2.5 text-center ">'     + estatusBadge + '</td>';
     frag.appendChild(tr);
   });
   tbody.innerHTML = '';
@@ -2608,7 +1866,7 @@ function buildOcupabilidadThead() {
   }
   thead.innerHTML =
       '<tr>'
-    + '<th class="font-table-header text-table-header px-3 py-2 text-center w-8" style="border:1px solid #E0E0E0;"><input type="checkbox" id="chk-all-ocupabilidad" onchange="toggleAllCheck(\'tbody-ocupabilidad\',this.checked)" class="w-4 h-4 accent-blue-600 cursor-pointer"></th>'
+    + '<th class="font-table-header text-table-header px-3 py-2 text-center w-8" style="border:1px solid #E0E0E0;"><input type="checkbox" id="chk-all-ocupabilidad" onchange="toggleAllCheck(\'tbody-ocupabilidad\',this.checked)" class="w-4 h-4 text-navy-accent rounded-sm border-light-outline cursor-pointer"></th>'
     + '<th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">MES</th>'
     + '<th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">LOCAL</th>'
     + '<th class="font-table-header text-table-header px-3 py-2 text-left whitespace-nowrap" style="border:1px solid #E0E0E0;">UBICACIÓN</th>'
@@ -2672,24 +1930,24 @@ function renderOcupabilidad(data) {
     for (let d = 1; d <= 31; d++) {
       const colDia = cols.dias[d];
       const val = colDia ? row[colDia] : '';
-      diasHtml += '<td class="px-2 py-2 text-center font-label-data" style="border:1px solid #E5E5E5;">' + (val || '') + '</td>';
+      diasHtml += '<td class="px-2 py-2 text-center font-label text-label-data">' + (val || '') + '</td>';
     }
     const tr = document.createElement('tr');
     tr.className = 'transition-colors';
     tr.innerHTML =
-        '<td class="px-3 py-3 text-center " style="border:1px solid #E5E5E5;"><input type="checkbox" class="row-check w-4 h-4 accent-blue-600 cursor-pointer"></td>'
-      + '<td class="px-3 py-3 font-label-data whitespace-nowrap" style="border:1px solid #E5E5E5;">' + (row[cols.mes]       || '—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data" style="border:1px solid #E5E5E5;">'                  + (row[cols.local]     || '—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data" style="border:1px solid #E5E5E5;">'                  + (row[cols.ubicacion] || '—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data" style="border:1px solid #E5E5E5;">'                  + (row[cols.nave]      || '—') + '</td>'
-      + '<td class="px-3 py-3 " style="border:1px solid #E5E5E5;">'                                 + (row[cols.cliente]   || '—') + '</td>'
+        '<td class="px-3 py-2.5 text-center "><input type="checkbox" class="row-check w-4 h-4 text-navy-accent rounded-sm border-light-outline cursor-pointer"></td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data whitespace-nowrap">' + (row[cols.mes]       || '—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data">'                  + (row[cols.local]     || '—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data">'                  + (row[cols.ubicacion] || '—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data">'                  + (row[cols.nave]      || '—') + '</td>'
+      + '<td class="px-3 py-2.5 ">'                                 + (row[cols.cliente]   || '—') + '</td>'
       + diasHtml
-      + '<td class="px-2 py-3 text-center font-label-data font-bold" style="border:1px solid #E5E5E5;">' + (row[cols.max]  || '—') + '</td>'
-      + '<td class="px-2 py-3 text-center font-label-data font-bold" style="border:1px solid #E5E5E5;">' + (row[cols.min]  || '—') + '</td>'
-      + '<td class="px-2 py-3 text-center font-label-data font-bold" style="border:1px solid #E5E5E5;">' + (row[cols.prom] || '—') + '</td>'
-      + '<td class="px-3 py-3 text-right font-label-data" style="border:1px solid #E5E5E5;">'            + (row[cols.capacidad] || '—') + '</td>'
-      + '<td class="px-3 py-3 text-right font-label-data" style="border:1px solid #E5E5E5;">'            + (row[cols.maxVsCap]  || '—') + '</td>'
-      + '<td class="px-3 py-3 font-label-data whitespace-nowrap" style="border:1px solid #E5E5E5;">'     + (row[cols.ejecutivo] || '—') + '</td>';
+      + '<td class="px-2 py-3 text-center font-label text-label-data font-bold">' + (row[cols.max]  || '—') + '</td>'
+      + '<td class="px-2 py-3 text-center font-label text-label-data font-bold">' + (row[cols.min]  || '—') + '</td>'
+      + '<td class="px-2 py-3 text-center font-label text-label-data font-bold">' + (row[cols.prom] || '—') + '</td>'
+      + '<td class="px-3 py-2.5 text-right font-label text-label-data">'            + (row[cols.capacidad] || '—') + '</td>'
+      + '<td class="px-3 py-2.5 text-right font-label text-label-data">'            + (row[cols.maxVsCap]  || '—') + '</td>'
+      + '<td class="px-3 py-2.5 font-label text-label-data whitespace-nowrap">'     + (row[cols.ejecutivo] || '—') + '</td>';
     frag.appendChild(tr);
   });
   tbody.innerHTML = '';
@@ -2867,11 +2125,11 @@ function getEanInfo(codigo) {
 
 function eanCellHtml(codigo) {
   const inf = getEanInfo(codigo);
-  const td = '<td class="px-3 py-3 font-label-data " style="border:1px solid #E5E5E5;">';
-  if (!inf || (!inf.ean13 && !inf.ean14)) return td + '<span style="color:#707978;">—</span></td>';
+  const td = '<td class="px-3 py-2.5 font-label text-label-data ">';
+  if (!inf || (!inf.ean13 && !inf.ean14)) return td + '<span style="color:#5F5F61;">—</span></td>';
   return td
     + '<div title="EAN 13">' + (inf.ean13 || '—') + '</div>'
-    + (inf.ean14 ? '<div title="EAN 14" style="font-size:10px;color:#707978;">' + inf.ean14 + '</div>' : '')
+    + (inf.ean14 ? '<div title="EAN 14" style="font-size:10px;color:#5F5F61;">' + inf.ean14 + '</div>' : '')
     + '</td>';
 }
 
@@ -3026,8 +2284,8 @@ function mostrarModalArticulos() {
   let html = '<div class="text-left text-[13px]">'
     + '<div class="mb-2" style="color:#666;word-break:break-all;" id="art-upload-nombre"></div>'
     + fila('Filas válidas en la plantilla', p.rows.length)
-    + fila('Artículos nuevos', p.nuevos, '#16A34A')
-    + fila('Artículos existentes (se actualizan)', p.actualizar, '#2563EB')
+    + fila('Artículos nuevos', p.nuevos, '#15803D')
+    + fila('Artículos existentes (se actualizan)', p.actualizar, '#1E3A5F')
     + fila('Artículos hoy en la maestra', p.actuales);
   if (p.sinCodigo) html += fila('Filas sin código (se ignoran)', p.sinCodigo, '#B45309');
   if (p.duplicadas) html += fila('Códigos repetidos en la plantilla', p.duplicadas, '#B45309');
@@ -3036,17 +2294,17 @@ function mostrarModalArticulos() {
   let avisos = '';
   if (p.eanMalos.length) {
     avisos += '<div class="mt-3 text-left text-[12px] rounded-md p-2" style="background:#FEF3C7;color:#92400E;">'
-      + '⚠ ' + p.eanMalos.length + ' EAN con formato raro (se cargan igual): '
+      + '' + p.eanMalos.length + ' EAN con formato raro (se cargan igual): '
       + p.eanMalos.slice(0, 3).join(' · ') + (p.eanMalos.length > 3 ? ' …' : '') + '</div>';
   }
   if (p.faltantes.length) {
     avisos += '<div class="mt-3 text-left text-[12px] rounded-md p-2" style="background:#FEE2E2;color:#991B1B;">'
-      + '⚠ La plantilla no trae estas columnas: <b>' + p.faltantes.join(', ') + '</b>. '
+      + 'La plantilla no trae estas columnas: <b>' + p.faltantes.join(', ') + '</b>. '
       + 'Con <b>Sobrescribir</b> quedarán vacías; con <b>Alimentar</b> no se tocan.</div>';
   }
   if (p.rows.length < p.actuales) {
     avisos += '<div class="mt-3 text-left text-[12px] rounded-md p-2" style="background:#FEE2E2;color:#991B1B;">'
-      + '⚠ La plantilla tiene menos artículos (' + p.rows.length + ') que la maestra actual (' + p.actuales + '). '
+      + 'La plantilla tiene menos artículos (' + p.rows.length + ') que la maestra actual (' + p.actuales + '). '
       + 'Con <b>Sobrescribir</b> se eliminarán los demás.</div>';
   }
 
@@ -3180,27 +2438,24 @@ document.addEventListener('visibilitychange', () => {
 // MODAL CAMPANILLA Y USUARIO
 // =============================================
 function mostrarAlertas() {
-  const alertas = document.querySelectorAll('#tbody-alertas tr:not(.loading-row):not(.error-row)');
-  const count = alertas.length;
+  const count = document.querySelectorAll('#tbody-alertas tr:not(.loading-row):not(.error-row)').length;
   const msg = count > 0
-    ? `<span style="color:#DC2626;font-size:28px;font-weight:700">${count}</span><br><span style="font-size:13px;color:#333">producto${count !== 1 ? 's' : ''} con alerta de vencimiento activa</span><br><br><span style="font-size:12px;color:#666">Ir a <b>Alertas Críticas</b> para ver el detalle.</span>`
-    : `<span style="color:#16A34A;font-size:28px;font-weight:700">✓</span><br><span style="font-size:13px;color:#333">Sin alertas críticas activas</span>`;
-  mostrarModal('🔔 Alertas de Vencimiento', msg);
+    ? `<span class="font-display text-display-lg text-light-error tabular-nums">${count}</span><p class="mt-2">producto${count !== 1 ? 's' : ''} con alerta de vencimiento activa.</p>`
+    : `<span class="font-display text-display-lg text-success">✓</span><p class="mt-2">Sin alertas críticas activas.</p>`;
+  mostrarModal('Alertas de Vencimiento', msg);
 }
 
 function mostrarInfoApp() {
-  const msg = `<div style="text-align:center;padding:8px 0">
-    <div style="font-size:40px;margin-bottom:8px">👷</div>
-    <div style="font-size:18px;font-weight:700;color:#1A1A1A;margin-bottom:4px">Creado por Omar Bernales</div>
-    <div style="font-size:12px;color:#666;margin-bottom:16px">Odan89</div>
-    <div style="font-size:12px;color:#333;background:#F5F5F5;border-radius:6px;padding:10px 14px;text-align:left;line-height:1.8">
-      📦 <b>Sistema:</b> Salon Logic WMS<br>
-      🔗 <b>Fuente:</b> Google Sheets en tiempo real<br>
-      ⏱ <b>Refresco:</b> Automático cada 5 min<br>
-      📁 <b>Archivo:</b> Unidireccional (solo lectura)
+  const msg = `<div class="text-left flex flex-col gap-2">
+    <p class="font-title text-title-md text-light-on-surface">Omar Bernales · Odan89</p>
+    <div class="bg-light-surface-container-low rounded p-3 text-body-sm text-light-on-surface-variant leading-relaxed">
+      <b>Sistema:</b> Saldo Kamill WMS<br>
+      <b>Fuente:</b> Google Sheets en tiempo real<br>
+      <b>Refresco:</b> Automático cada 10 min<br>
+      <b>Archivo:</b> Unidireccional (solo lectura)
     </div>
   </div>`;
-  mostrarModal('ℹ️ Información del Sistema', msg);
+  mostrarModal('Información del Sistema', msg);
 }
 
 function mostrarModal(titulo, contenido) {
@@ -3213,44 +2468,8 @@ function cerrarModal() {
   document.getElementById('wms-modal').classList.add('hidden');
 }
 
-</script>
-<!-- Modal general -->
-<div id="wms-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center">
-  <div onclick="cerrarModal()" class="absolute inset-0 bg-black/40"></div>
-  <div class="relative rounded-xl shadow-2xl w-full max-w-sm mx-4 p-6" style="background:#FFFFFF;border:1px solid #E5E5E5;">
-    <div class="flex justify-between items-center mb-4">
-      <h3 id="wms-modal-title" class="font-bold text-[15px]" style="color:#1A1A1A;"></h3>
-      <button onclick="cerrarModal()" class="transition-colors" style="color:#999;">
-        <span class="material-symbols-outlined">close</span>
-      </button>
-    </div>
-    <div id="wms-modal-body" class="text-center" style="color:#333;"></div>
-    <button onclick="cerrarModal()" class="btn-primary mt-5 w-full py-2 rounded-md text-[13px]">Cerrar</button>
-  </div>
-</div>
 
-<!-- Modal carga plantilla Artículos -->
-<div id="art-upload-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center">
-  <div onclick="cerrarModalArticulos()" class="absolute inset-0 bg-black/40"></div>
-  <div class="relative rounded-xl shadow-2xl w-full max-w-md mx-4 p-6" style="background:#FFFFFF;border:1px solid #E5E5E5;">
-    <div class="flex justify-between items-center mb-4">
-      <h3 class="font-bold text-[15px]" style="color:#1A1A1A;">Cargar plantilla de Artículos</h3>
-      <button onclick="cerrarModalArticulos()" class="transition-colors" style="color:#999;">
-        <span class="material-symbols-outlined">close</span>
-      </button>
-    </div>
-    <div id="art-upload-resumen" style="color:#333;"></div>
-    <div class="mt-5 flex flex-col gap-2">
-      <button id="btn-art-alimentar" onclick="enviarCargaArticulos('alimentar')" class="btn-primary w-full py-2 rounded-md text-[13px] flex items-center justify-center gap-1">
-        <span class="material-symbols-outlined text-[16px]">add_circle</span> Alimentar (agregar nuevos y actualizar)
-      </button>
-      <button id="btn-art-sobrescribir" onclick="enviarCargaArticulos('sobrescribir')" class="btn-outline-cyan w-full py-2 rounded-md text-[13px] flex items-center justify-center gap-1" style="border-color:#DC2626;color:#DC2626;">
-        <span class="material-symbols-outlined text-[16px]">sync_alt</span> Sobrescribir toda la maestra
-      </button>
-      <button onclick="cerrarModalArticulos()" class="btn-ghost w-full py-2 rounded-md text-[13px]">Cancelar</button>
-    </div>
-  </div>
-</div>
+</script>
 
 </body>
 </html>
