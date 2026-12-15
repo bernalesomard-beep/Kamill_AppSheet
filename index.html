@@ -292,7 +292,7 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxrA418Z6kagA8R
 // Apps Script del spreadsheet de Artículos/Anaqueles/Ocupabilidad (distinto al de Saldo/Movimientos)
 const APPS_SCRIPT_URL_OCUPABILIDAD = 'https://script.google.com/macros/s/AKfycbwvEVTXUagPtYHkzK9tremFTeFi19KOsXj9EpbdVMF4Hlk5Yi8aHkPj4YFDae5039-wHg/exec';
 // Cantidad fija de ubicaciones de piso que siempre se suman al total diario de Ocupabilidad
-const PISO_FIJO = 36;
+const PISO_FIJO = 92;   // Anaqueles / piso: cambia solo este número
 // Debe ser EXACTAMENTE el mismo texto que la constante TOKEN en Code.gs
 const UPLOAD_TOKEN = '2026';
 
@@ -2000,6 +2000,7 @@ function updateOcupabilidadWidget() {
   ocupadas.forEach(u => { if (esUbicacionNormal(u)) normales++; });
 
   ubicEl.textContent  = normales;
+  document.getElementById('ocup-piso-val').textContent = PISO_FIJO;
   totalEl.textContent = normales + PISO_FIJO;
 }
 
