@@ -60,16 +60,16 @@ tailwind.config = {
     },
     fontSize: {
       'display-lg': ['36px',{lineHeight:'42px',letterSpacing:'-0.02em',fontWeight:'700'}],
-      'headline-lg': ['28px',{lineHeight:'34px',letterSpacing:'-0.02em',fontWeight:'700'}],
-      'headline-md': ['20px',{lineHeight:'28px',letterSpacing:'-0.01em',fontWeight:'600'}],
-      'title-md': ['15px',{lineHeight:'22px',fontWeight:'600'}],
-      'body-lg': ['15px',{lineHeight:'22px',fontWeight:'400'}],
-      'body-md': ['13px',{lineHeight:'20px',fontWeight:'400'}],
-      'body-sm': ['12px',{lineHeight:'16px',fontWeight:'400'}],
-      'label-lg': ['13px',{lineHeight:'18px',letterSpacing:'0.01em',fontWeight:'600'}],
-      'label-sm': ['11px',{lineHeight:'14px',letterSpacing:'0.04em',fontWeight:'600'}],
-      'table-header': ['11px',{lineHeight:'16px',letterSpacing:'0.06em',fontWeight:'600'}],
-      'label-data': ['12px',{lineHeight:'16px',letterSpacing:'0.01em',fontWeight:'500'}]
+      'headline-lg': ['32px',{lineHeight:'38px',letterSpacing:'-0.02em',fontWeight:'700'}],
+      'headline-md': ['24px',{lineHeight:'30px',letterSpacing:'-0.01em',fontWeight:'600'}],
+      'title-md': ['17px',{lineHeight:'24px',fontWeight:'600'}],
+      'body-lg': ['17px',{lineHeight:'24px',fontWeight:'400'}],
+      'body-md': ['15px',{lineHeight:'22px',fontWeight:'400'}],
+      'body-sm': ['13.5px',{lineHeight:'18px',fontWeight:'400'}],
+      'label-lg': ['15px',{lineHeight:'20px',letterSpacing:'0.01em',fontWeight:'600'}],
+      'label-sm': ['12.5px',{lineHeight:'16px',letterSpacing:'0.04em',fontWeight:'600'}],
+      'table-header': ['12.5px',{lineHeight:'16px',letterSpacing:'0.06em',fontWeight:'600'}],
+      'label-data': ['14.5px',{lineHeight:'20px',letterSpacing:'0.01em',fontWeight:'500'}]
     },
     transitionDuration: { 'state-change':'120ms' }
   } }
@@ -92,7 +92,7 @@ tailwind.config = {
   .spin { animation:spin 1s linear infinite; }
   .loading-row td { text-align:center; padding:2.5rem; color:#5F5F61; }
   .error-row td { text-align:center; padding:2rem; color:#9F403D; }
-  .badge-ok, .badge-warn, .badge-error { display:inline-flex; align-items:center; border-radius:4px; padding:2px 8px; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
+  .badge-ok, .badge-warn, .badge-error { display:inline-flex; align-items:center; border-radius:4px; padding:3px 9px; font-size:12.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
   .badge-ok { background:#DCFCE7; color:#14532D; }
   .badge-warn { background:#FEF3C7; color:#78350F; }
   .badge-error { background:#FFDAD7; color:#752121; }
@@ -102,7 +102,7 @@ tailwind.config = {
   .resumen-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
   .resumen-cell { border-bottom:1px solid #E1E2E9; }
   .resumen-wide { grid-column:span 2; }
-  .kpi-val { font-size:clamp(20px,1.9vw,28px); line-height:1; font-weight:700; letter-spacing:-0.02em; white-space:nowrap; }
+  .kpi-val { font-size:clamp(24px,2.3vw,34px); line-height:1; font-weight:700; letter-spacing:-0.02em; white-space:nowrap; }
   @media (min-width:768px) { .resumen-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
   @media (min-width:1280px) {
     .resumen-grid { grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.9fr) minmax(0,1.6fr); }
@@ -111,7 +111,7 @@ tailwind.config = {
   }
 </style>
 </head>
-<body class="bg-light-background text-light-on-background font-body min-h-screen flex">
+<body class="text-light-on-background font-body min-h-screen flex" style="background:#0F2A4A;">
 
 <aside class="w-56 shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant flex flex-col justify-between min-h-screen sticky top-0 z-40">
   <div>
@@ -142,9 +142,9 @@ tailwind.config = {
 
 <main class="flex-1 p-page-margin flex flex-col gap-gutter-lg">
 <div data-section="dashboard" class="flex flex-wrap items-end justify-between gap-gutter-md"><div>
-  <p class="font-label text-label-sm uppercase text-light-on-surface-variant mb-gutter-xs">Sistema de Gestión de Inventario</p>
-  <h2 id="page-title" class="font-headline text-headline-lg text-light-on-surface">Resumen de Saldo y Stock</h2>
-  <p id="page-subtitle" class="font-body text-body-md text-light-on-surface-variant mt-gutter-xs">Estado actual de inventario, alertas de vencimiento y movimientos logísticos.</p></div></div><section data-section="dashboard" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+  <p class="font-label text-label-sm uppercase mb-gutter-xs" style="color:#9DB4D3;">Sistema de Gestión de Inventario</p>
+  <h2 id="page-title" class="font-headline text-headline-lg" style="color:#FFFFFF;">Resumen de Saldo y Stock</h2>
+  <p id="page-subtitle" class="font-body text-body-md mt-gutter-xs" style="color:#C5D3E8;">Estado actual de inventario, alertas de vencimiento y movimientos logísticos.</p></div></div><section data-section="dashboard" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
 <div class="resumen-grid">
 <div class="p-gutter-lg flex flex-col justify-between gap-gutter-sm resumen-cell">
   <div class="flex items-center justify-between gap-gutter-sm"><span class="font-label text-label-sm uppercase text-light-on-surface-variant">Stock Total</span><span class="material-symbols-outlined text-[18px] text-navy-accent" aria-hidden="true">inventory_2</span></div>
@@ -163,7 +163,7 @@ tailwind.config = {
   <div class="flex items-center gap-gutter-md">
     <div class="relative w-28 h-28 shrink-0"><canvas id="donut-chart" width="144" height="144" class="w-full h-full"></canvas>
       <div class="absolute inset-3 rounded-full bg-light-surface-container-lowest flex flex-col items-center justify-center pointer-events-none">
-        <span id="donut-pct" class="font-headline text-title-md text-light-on-surface tabular-nums leading-none">—</span><span class="font-body text-[10px] text-light-on-surface-variant">Vigentes</span></div></div>
+        <span id="donut-pct" class="font-headline text-title-md text-light-on-surface tabular-nums leading-none">—</span><span class="font-body text-[12px] text-light-on-surface-variant">Vigentes</span></div></div>
     <div class="flex-1 min-w-0 flex flex-col">
       <div class="flex items-center justify-between gap-gutter-sm text-body-md py-0.5"><div class="flex items-center gap-gutter-sm"><span class="w-2.5 h-2.5 rounded-full bg-navy-accent"></span><span class="text-light-on-surface">Vigentes</span></div><span id="legend-vigentes" class="font-label text-label-data text-navy-accent tabular-nums">—</span></div>
       <div class="flex items-center justify-between gap-gutter-sm text-body-md py-0.5"><div class="flex items-center gap-gutter-sm"><span class="w-2.5 h-2.5 rounded-full bg-warning"></span><span class="text-light-on-surface">Por vencer</span></div><span id="legend-cercanos" class="font-label text-label-data text-warning tabular-nums">—</span></div>
